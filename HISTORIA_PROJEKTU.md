@@ -8,7 +8,7 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 
 - **Rok kalendarzowy:** 2027
 - **Struktura:** 12 kart (każdy miesiąc to jedna karta) + opcjonalna okładka
-- **Docelowy format wyjściowy:** Pliki graficzne PNG o wysokiej rozdzielczości (300 DPI), przygotowane zgodnie z wymogami poligraficznymi
+- **Docelowy format wyjściowy:** Pionowe karty A3 w formacie PNG RGBA (7016 × 9921 px, 600 DPI) z przezroczystym tłem na całej stronie
 - **Zdjęcia własne:** Użytkownik nakłada zdjęcia w programie drukarni (nasze szablony kart posiadają precyzyjnie wyznaczony obszar / przezroczystość na zdjęcie)
 - **Zawartość każdego dnia:**
   - Numer dnia i nazwa dnia tygodnia
@@ -231,3 +231,9 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
   - `kalendarz_2027_06_A3.png` (300 DPI)
   - `kalendarz_2027_06_A3_preview.jpg` (podgląd)
 - **Status:** Zweryfikowano pomyślnie.
+
+### Iteracja 16 – Przezroczyste tło wszystkich elementów i 600 DPI (2026-11-29)
+
+- Karty są renderowane bezpośrednio w 600 DPI z zachowaniem formatu A3 i fizycznego rozmiaru układu.
+- Usunięto wypełnienia nagłówków dni tygodnia, komórek i plakietek. Napisy i obramowania pozostają widoczne.
+- Miniatury również mają kanał alfa i są zapisywane jako PNG.

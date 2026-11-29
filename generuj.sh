@@ -6,16 +6,6 @@
 #   ./generuj.sh all     -> generuje cały rok (1-12)
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-cd "$DIR"
+cd "$DIR" || exit 1
 
-MONTH="${1:-1}"
-
-if [ "$MONTH" = "all" ]; then
-    echo "Generowanie wszystkich 12 miesięcy na rok 2027..."
-    for m in $(seq 1 12); do
-        "$DIR/.venv/bin/python3" "$DIR/generator_kalendarza.py" "$m"
-    done
-    echo "Zakończono generowanie wszystkich 12 kart!"
-else
-    "$DIR/.venv/bin/python3" "$DIR/generator_kalendarza.py" "$MONTH"
-fi
+exec "${KALENDARZ_PYTHON:-$DIR/.venv/bin/python3}" "$DIR/generator_kalendarza.py" "${1:-1}"
