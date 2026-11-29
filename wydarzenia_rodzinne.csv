@@ -12,11 +12,11 @@ data,rok_poczatkowy,typ,osoba_opis,wyróżnienie
 04-01,2005,urodziny,Natalia,tak
 05-29,1951,urodziny,Halinka,tak
 06-20,1951,urodziny,Jadzia,tak
-09-21,1949,urodziny,Krzysztof,tak
+09-21,1950,urodziny,Krzysztof,tak
 10-03,1977,urodziny,Monika,tak
 10-06,1975,urodziny,Piotr,tak
-09-06,2013,urodziny,Paweł,tak
-08-30,2004,urodziny,Kuba,tak
+09-10,2012,urodziny,Paweł,tak
+08-30,2003,urodziny,Kuba,tak
 04-17,,imieniny,Imieniny Roberta,tak
 07-01,,imieniny,Imieniny Halinki,tak
 07-26,,imieniny,Imieniny Hani,tak
@@ -28,17 +28,19 @@ data,rok_poczatkowy,typ,osoba_opis,wyróżnienie
 05-04,,imieniny,Imieniny Moniki,tak
 06-29,,imieniny,Imieniny Piotra i Pawła,tak
 07-25,,imieniny,Imieniny Kuby,tak
-,,imieniny,Imieniny Pawła,tak
 12-26,1969,urodziny,Kasia,tak
 09-27,1971,urodziny,Dorota,tak
 08-29,1975,urodziny,Paweł Stanach,tak
 02-06,,imieniny,Imieniny Doroty,tak
-,,imieniny,Imieniny Kasi,tak
-07-14,,imieniny,Imieniny Kamila,tak
--,2000,rocznica,Ślub Moniki i Piotra,tak
-04-05,1994,rocznica,Ślub Pawła i Anety,tak
+02-13,,imieniny,Imieniny Kasi,tak
+07-18,,imieniny,Imieniny Kamila,tak
+04-26,2003,rocznica,Ślub Moniki i Piotra,tak
+04-05,1997,rocznica,Ślub Pawła i Anety,tak
 06-18,1988,rocznica,Ślub Kasi i Kazka,tak
 12-02,1990,rocznica,Ślub Doroty i Tomka,tak
-08-,1969,rocznica,Ślub Halinki i Andrzeja,tak
+08-16,1969,rocznica,Ślub Halinki i Andrzeja,tak
 09-16,1949,urodziny,Andrzej,tak
 05-04,,Matura,Mery,tak
+03-22,1977,urodziny,Aneta,tak
+06-29,1968,urodziny,Tomek,tak
+09-15,1969,urodziny,Kazek,tak
