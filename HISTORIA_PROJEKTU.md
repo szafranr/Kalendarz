@@ -244,3 +244,7 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 - Święta nietypowe są wypisywane w całości, do dwóch na dzień, w zależności od miejsca w kratce.
 - Dopasowano wysokość plakietek do pełnego opisu wydarzenia rodzinnego i zmniejszono odstępy w kratkach, żeby zmieścić większe opisy.
 - Wspólny układ tworzy kartę PNG 600 DPI i wektorową kartę PDF A3 z osadzoną czcionką. Podglądy PNG mają szerokość 1800 px.
+
+### Iteracja 18 – Wcięcie opisów świąt nietypowych (2026-11-29)
+
+- Wszystkie wiersze opisu zaczynają się w tym samym miejscu, za punktorem. Szerokość dostępna do zawijania tekstu uwzględnia wcięcie.

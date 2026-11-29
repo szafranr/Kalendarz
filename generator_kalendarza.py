@@ -323,6 +323,8 @@ def draw_month(draw, year, month, unconventional, family_events):
     grid_start_y = weekday_y2 + px(10)
     row_height = (GRID_Y2 - grid_start_y) / float(num_rows)
     holiday_line_step = px(52)
+    holiday_bullet = "•"
+    holiday_indent = round(text_width(f"{holiday_bullet} ", font_holiday))
 
     for row_idx, week in enumerate(cal_matrix):
         cell_y1 = int(grid_start_y + row_idx * row_height)
@@ -414,16 +416,22 @@ def draw_month(draw, year, month, unconventional, family_events):
 
             # C. Do dwóch świąt nietypowych, o ile mieszczą się ich pełne opisy.
             rendered_count = 0
+            bullet_x = cell_x1 + px(18)
+            holiday_text_x = bullet_x + holiday_indent
+            holiday_text_width = max_content_w - holiday_indent
 
             for holiday in unconventional.get(date_key, []):
-                lines = wrap_text(f"• {holiday}", font_holiday, max_content_w)
+                lines = wrap_text(holiday, font_holiday, holiday_text_width)
+                if not lines:
+                    continue
                 needed_h = len(lines) * holiday_line_step
                 if content_y + needed_h > cell_y2 - px(6):
                     continue
-                if any(text_width(line, font_holiday) > max_content_w for line in lines):
+                if any(text_width(line, font_holiday) > holiday_text_width for line in lines):
                     continue
+                draw.text((bullet_x, content_y), holiday_bullet, fill=COLOR_TEXT_MAIN, font=font_holiday)
                 for line in lines:
-                    draw.text((cell_x1 + px(18), content_y), line, fill=COLOR_TEXT_MAIN, font=font_holiday)
+                    draw.text((holiday_text_x, content_y), line, fill=COLOR_TEXT_MAIN, font=font_holiday)
                     content_y += holiday_line_step
                 content_y += px(5)
                 rendered_count += 1
