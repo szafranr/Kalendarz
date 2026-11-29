@@ -8,7 +8,7 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 
 - **Rok kalendarzowy:** 2027
 - **Struktura:** 12 kart (każdy miesiąc to jedna karta) + opcjonalna okładka
-- **Docelowy format wyjściowy:** Pionowe karty A3 w formacie PNG RGBA (7016 × 9921 px, 600 DPI) z przezroczystym tłem na całej stronie
+- **Docelowy format wyjściowy:** Pionowe karty A3 w formacie wektorowego PDF oraz PNG RGBA (7016 × 9921 px, 600 DPI), z tłem bez wypełnienia na całej stronie
 - **Zdjęcia własne:** Użytkownik nakłada zdjęcia w programie drukarni (nasze szablony kart posiadają precyzyjnie wyznaczony obszar / przezroczystość na zdjęcie)
 - **Zawartość każdego dnia:**
   - Numer dnia i nazwa dnia tygodnia
@@ -237,3 +237,10 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 - Karty są renderowane bezpośrednio w 600 DPI z zachowaniem formatu A3 i fizycznego rozmiaru układu.
 - Usunięto wypełnienia nagłówków dni tygodnia, komórek i plakietek. Napisy i obramowania pozostają widoczne.
 - Miniatury również mają kanał alfa i są zapisywane jako PNG.
+
+### Iteracja 17 – Czytelność opisów świąt i wektorowy PDF (2026-11-29)
+
+- Powiększono opisy świąt nietypowych z ok. 7,9 do 10,6 pkt i użyto ciemniejszego grafitu.
+- Święta nietypowe są wypisywane w całości, do dwóch na dzień, w zależności od miejsca w kratce.
+- Dopasowano wysokość plakietek do pełnego opisu wydarzenia rodzinnego i zmniejszono odstępy w kratkach, żeby zmieścić większe opisy.
+- Wspólny układ tworzy kartę PNG 600 DPI i wektorową kartę PDF A3 z osadzoną czcionką. Podglądy PNG mają szerokość 1800 px.

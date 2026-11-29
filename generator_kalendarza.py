@@ -3,11 +3,17 @@ import json
 import csv
 import calendar
 from PIL import Image, ImageDraw, ImageFont
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen.canvas import Canvas
 
 DPI = 600
 MM_PER_INCH = 25.4
-PAGE_WIDTH = round(297 * DPI / MM_PER_INCH)
-PAGE_HEIGHT = round(420 * DPI / MM_PER_INCH)
+PAGE_WIDTH_MM = 297
+PAGE_HEIGHT_MM = 420
+PAGE_WIDTH = round(PAGE_WIDTH_MM * DPI / MM_PER_INCH)
+PAGE_HEIGHT = round(PAGE_HEIGHT_MM * DPI / MM_PER_INCH)
+POINTS_PER_PIXEL = 72 / DPI
 
 
 def px(design_px):
@@ -26,7 +32,6 @@ GRID_WIDTH = PAGE_WIDTH - MARGIN_LEFT - MARGIN_RIGHT
 # Kolory (Paleta elegancka / drukarska)
 COLOR_BORDER = (203, 213, 225, 255)       # Delikatna szara siatka (#CBD5E1)
 COLOR_TEXT_MAIN = (15, 23, 42, 255)        # Głęboki grafit/czerń (#0F172A)
-COLOR_TEXT_MUTED = (60, 70, 83, 255)       # Opisy świąt: przyciemnione o 40% (zamiast 100, 116, 139) -> wyrazisty ciemny grafit
 COLOR_RED = (200, 30, 30, 255)             # Czerwień świąteczna / niedzielna
 COLOR_SATURDAY = (71, 85, 105, 255)        # Sobota (#475569)
 COLOR_ACCENT = (194, 65, 12, 255)          # Akcent (rok 2027)
@@ -56,19 +61,20 @@ BADGE_COLORS = {
 }
 
 # Czcionki macOS
-FONT_DIR = "/System/Library/Fonts/Supplemental"
-font_title = ImageFont.truetype(os.path.join(FONT_DIR, "Arial Bold.ttf"), px(160))
-font_year = ImageFont.truetype(os.path.join(FONT_DIR, "Arial Bold.ttf"), px(140))
-font_weekday = ImageFont.truetype(os.path.join(FONT_DIR, "Arial Bold.ttf"), px(50))
-font_day_num = ImageFont.truetype(os.path.join(FONT_DIR, "Arial Bold.ttf"), px(96))
-font_holiday_official = ImageFont.truetype(os.path.join(FONT_DIR, "Arial Bold.ttf"), px(44))
-font_unconventional = ImageFont.truetype(os.path.join(FONT_DIR, "Arial Bold.ttf"), px(33))
-font_family = ImageFont.truetype(os.path.join(FONT_DIR, "Arial Bold.ttf"), px(38))
-font_badge_tag = ImageFont.truetype(os.path.join(FONT_DIR, "Arial Bold.ttf"), px(25))
+FONT_PATH = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+PDF_FONT = "CalendarArialBold"
+pdfmetrics.registerFont(TTFont(PDF_FONT, FONT_PATH))
+font_title = ImageFont.truetype(FONT_PATH, px(160))
+font_year = ImageFont.truetype(FONT_PATH, px(140))
+font_weekday = ImageFont.truetype(FONT_PATH, px(50))
+font_day_num = ImageFont.truetype(FONT_PATH, px(96))
+font_holiday = ImageFont.truetype(FONT_PATH, px(44))
+font_family = ImageFont.truetype(FONT_PATH, px(38))
+font_badge_tag = ImageFont.truetype(FONT_PATH, px(25))
 
 # Bardziej kompaktowe czcionki gdy w jednym dniu są >= 2 wydarzenia
-font_family_compact = ImageFont.truetype(os.path.join(FONT_DIR, "Arial Bold.ttf"), px(33))
-font_badge_tag_compact = ImageFont.truetype(os.path.join(FONT_DIR, "Arial Bold.ttf"), px(22))
+font_family_compact = ImageFont.truetype(FONT_PATH, px(33))
+font_badge_tag_compact = ImageFont.truetype(FONT_PATH, px(22))
 
 POLISH_MONTHS = [
     "", "STYCZEŃ", "LUTY", "MARZEC", "KWIECIEŃ", "MAJ", "CZERWIEC",
@@ -187,7 +193,13 @@ def load_family_events(target_year=2027):
                 })
     return events
 
-def wrap_text(text, font, max_width, draw):
+def text_width(text, font):
+    left, _, right, _ = font.getbbox(text)
+    pdf_width = pdfmetrics.stringWidth(text, PDF_FONT, font.size)
+    return max(right, pdf_width) - min(0, left)
+
+
+def wrap_text(text, font, max_width):
     """
     Zawija tekst zgodnie z polskimi zasadami typografii i ortografii:
     - zapobiega pozostawianiu tzw. sierotek / wiszących spójników i przyimków
@@ -206,9 +218,7 @@ def wrap_text(text, font, max_width, draw):
     
     for word in words:
         test_line = " ".join(current_line + [word])
-        bbox = draw.textbbox((0, 0), test_line, font=font)
-        w = bbox[2] - bbox[0]
-        if w <= max_width:
+        if text_width(test_line, font) <= max_width:
             current_line.append(word)
         else:
             if current_line:
@@ -216,7 +226,8 @@ def wrap_text(text, font, max_width, draw):
                 while (len(current_line) > 1 and current_line[-1] != '•' and 
                        ((len(clean_w) == 1 and clean_w.isalpha()) or 
                         clean_w.lower() in ORPHANS or 
-                        clean_w in ROMAN_NUMERALS)):
+                        clean_w in ROMAN_NUMERALS) and
+                       text_width(f"{current_line[-1]} {word}", font) <= max_width):
                     popped = current_line.pop()
                     word = popped + " " + word
                     clean_w = current_line[-1].strip('()[]{}.,:;!?„”"\'') if current_line else ''
@@ -230,13 +241,50 @@ def wrap_text(text, font, max_width, draw):
         lines.append(" ".join(current_line))
     return lines
 
-def generate_month(year, month, output_png_path):
-    # Całe tło przezroczyste: RGBA (0, 0, 0, 0)
-    img = Image.new("RGBA", (PAGE_WIDTH, PAGE_HEIGHT), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
 
-    unconventional = load_unconventional_holidays()
-    family_events = load_family_events(year)
+class PdfDrawing:
+    """Rysuje tekst i obramowania PDF we współrzędnych układu PNG."""
+
+    def __init__(self, path):
+        page_height_pt = PAGE_HEIGHT_MM * 72 / MM_PER_INCH
+        self.canvas = Canvas(
+            path,
+            pagesize=(PAGE_WIDTH_MM * 72 / MM_PER_INCH, page_height_pt),
+            initialFontName=PDF_FONT,
+            pageCompression=1,
+        )
+        self.canvas.scale(POINTS_PER_PIXEL, POINTS_PER_PIXEL)
+        self.page_height = page_height_pt / POINTS_PER_PIXEL
+
+    def text(self, xy, text, *, fill, font):
+        x, y = xy
+        ascent, _ = font.getmetrics()
+        self.canvas.setFillColorRGB(*(channel / 255 for channel in fill[:3]))
+        self.canvas.setFont(PDF_FONT, font.size)
+        self.canvas.drawString(x, self.page_height - y - ascent, text)
+
+    def line(self, xy, *, fill, width):
+        x1, y1, x2, y2 = xy
+        self.canvas.setStrokeColorRGB(*(channel / 255 for channel in fill[:3]))
+        self.canvas.setLineWidth(width)
+        self.canvas.line(x1, self.page_height - y1, x2, self.page_height - y2)
+
+    def rectangle(self, xy, *, outline, width):
+        self.rounded_rectangle(xy, radius=0, outline=outline, width=width)
+
+    def rounded_rectangle(self, xy, *, radius, outline, width):
+        x1, y1, x2, y2 = xy
+        inset = (width - 1) / 2
+        self.canvas.setStrokeColorRGB(*(channel / 255 for channel in outline[:3]))
+        self.canvas.setLineWidth(width)
+        self.canvas.roundRect(
+            x1 + inset, self.page_height - y2 + inset,
+            x2 - x1 - 2 * inset, y2 - y1 - 2 * inset,
+            max(0, radius - inset), stroke=1, fill=0,
+        )
+
+
+def draw_month(draw, year, month, unconventional, family_events):
 
     # --- NAGŁÓWEK MIESIĄCA ---
     month_name = POLISH_MONTHS[month]
@@ -244,8 +292,7 @@ def generate_month(year, month, output_png_path):
     
     # Rok
     year_str = str(year)
-    bbox_year = draw.textbbox((0, 0), year_str, font=font_year)
-    w_year = bbox_year[2] - bbox_year[0]
+    w_year = text_width(year_str, font_year)
     draw.text((PAGE_WIDTH - MARGIN_RIGHT - w_year - px(20), HEADER_Y1 + px(25)), year_str, fill=COLOR_ACCENT, font=font_year)
 
     # Linia oddzielająca nagłówek od siatki
@@ -266,8 +313,8 @@ def generate_month(year, month, output_png_path):
         day_text = WEEKDAYS[col]
         txt_col = COLOR_RED if col == 6 else (COLOR_SATURDAY if col == 5 else COLOR_TEXT_MAIN)
         
-        bbox_d = draw.textbbox((0, 0), day_text, font=font_weekday)
-        dw, dh = bbox_d[2] - bbox_d[0], bbox_d[3] - bbox_d[1]
+        _, top, _, bottom = font_weekday.getbbox(day_text)
+        dw, dh = text_width(day_text, font_weekday), bottom - top
         draw.text((col_x1 + (col_width - dw) / 2, weekday_y1 + (weekday_h - dh) / 2 - px(4)), day_text, fill=txt_col, font=font_weekday)
 
     # --- SIATKA KALENDARZA ---
@@ -275,6 +322,7 @@ def generate_month(year, month, output_png_path):
     num_rows = len(cal_matrix)
     grid_start_y = weekday_y2 + px(10)
     row_height = (GRID_Y2 - grid_start_y) / float(num_rows)
+    holiday_line_step = px(52)
 
     for row_idx, week in enumerate(cal_matrix):
         cell_y1 = int(grid_start_y + row_idx * row_height)
@@ -304,15 +352,15 @@ def generate_month(year, month, output_png_path):
             draw.text((cell_x1 + px(18), cell_y1 + px(10)), str(day_num), fill=num_color, font=font_day_num)
 
             # Pozycja Y dla kolejnych wpisów w komórce
-            content_y = cell_y1 + px(120)
+            content_y = cell_y1 + px(109)
             max_content_w = int(col_width - px(32))
 
             # A. Oficjalne święto państwowe/kościelne
             if official_name:
-                lines = wrap_text(official_name, font_holiday_official, max_content_w, draw)
-                for l in lines[:2]:
-                    draw.text((cell_x1 + px(18), content_y), l, fill=COLOR_RED, font=font_holiday_official)
-                    content_y += px(50)
+                lines = wrap_text(official_name, font_holiday, max_content_w)
+                for line in lines:
+                    draw.text((cell_x1 + px(18), content_y), line, fill=COLOR_RED, font=font_holiday)
+                    content_y += holiday_line_step
                 content_y += px(8)
 
             # B. Wydarzenia rodzinne (obsługa 1, 2 lub więcej wydarzeń w jednym dniu)
@@ -320,7 +368,8 @@ def generate_month(year, month, output_png_path):
                 # Jeśli są >= 2 wydarzenia, używamy nieco bardziej dopasowanej czcionki, aby oba zmieściły się estetycznie
                 cur_font_family = font_family_compact if num_family_events >= 2 else font_family
                 cur_font_tag = font_badge_tag_compact if num_family_events >= 2 else font_badge_tag
-                line_step = px(38 if num_family_events >= 2 else 44)
+                line_step = px(38 if num_family_events >= 2 else 41)
+                desc_offset = px(30 if num_family_events >= 2 else 33)
 
                 for ev_data in day_family_events:
                     ev_type = ev_data['typ']
@@ -337,8 +386,13 @@ def generate_month(year, month, output_png_path):
                     desc_text = ev_data['opis']
                     
                     badge_y1 = content_y
-                    wrapped_desc = wrap_text(desc_text, cur_font_family, max_content_w - px(32), draw)
-                    badge_h = px(32) + len(wrapped_desc) * line_step + px(10)
+                    wrapped_desc = wrap_text(desc_text, cur_font_family, max_content_w - px(32))
+                    text_bottom = max(
+                        (desc_offset + i * line_step + cur_font_family.getbbox(line)[3]
+                         for i, line in enumerate(wrapped_desc)),
+                        default=desc_offset,
+                    )
+                    badge_h = text_bottom + px(4)
                     
                     # Sprawdzenie czy zmieści się w granicach komórki
                     if badge_y1 + badge_h <= cell_y2 - px(10):
@@ -348,45 +402,58 @@ def generate_month(year, month, output_png_path):
                             radius=px(8), outline=badge_style['border'], width=b_width
                         )
                         
-                        # Etykieta typu (★ ROCZNICA, ★ URODZINY itp.)
-                        draw.text((cell_x1 + px(20), badge_y1 + px(6)), f"★ {tag_label}", fill=badge_style['text'], font=cur_font_tag)
+                        draw.text((cell_x1 + px(20), badge_y1 + px(6)), f"♦ {tag_label}", fill=badge_style['text'], font=cur_font_tag)
                         
                         # Treść opisu
-                        cur_text_y = badge_y1 + px(36 if num_family_events >= 2 else 42)
-                        for l in wrapped_desc[:2]:
+                        cur_text_y = badge_y1 + desc_offset
+                        for l in wrapped_desc:
                             draw.text((cell_x1 + px(20), cur_text_y), l, fill=badge_style['text'], font=cur_font_family)
                             cur_text_y += line_step
                         
-                        content_y = badge_y1 + badge_h + px(8)
+                        content_y = badge_y1 + badge_h + px(6)
 
-            # C. Święta nietypowe (gwarancja braku uciętych opisów: wypisywanie w 100% w całości)
-            day_holidays = unconventional.get(date_key, [])
-            line_step_unconv = px(39)
+            # C. Do dwóch świąt nietypowych, o ile mieszczą się ich pełne opisy.
             rendered_count = 0
-            
-            for hol in day_holidays:
-                wrapped_hol = wrap_text(f"• {hol}", font_unconventional, max_content_w, draw)
-                needed_h = len(wrapped_hol) * line_step_unconv
-                
-                # Sprawdzamy czy CAŁE święto (wszystkie jego linijki) mieści się w komórce bez ucinania
-                if content_y + needed_h <= cell_y2 - px(6):
-                    for hl in wrapped_hol:
-                        draw.text((cell_x1 + px(18), content_y), hl, fill=COLOR_TEXT_MUTED, font=font_unconventional)
-                        content_y += line_step_unconv
-                    content_y += px(5)
-                    rendered_count += 1
-                    if rendered_count >= 2:
-                        break
 
-    # Zapis pliku PNG o wysokiej rozdzielczości (pełna przezroczystość zachowana)
+            for holiday in unconventional.get(date_key, []):
+                lines = wrap_text(f"• {holiday}", font_holiday, max_content_w)
+                needed_h = len(lines) * holiday_line_step
+                if content_y + needed_h > cell_y2 - px(6):
+                    continue
+                if any(text_width(line, font_holiday) > max_content_w for line in lines):
+                    continue
+                for line in lines:
+                    draw.text((cell_x1 + px(18), content_y), line, fill=COLOR_TEXT_MAIN, font=font_holiday)
+                    content_y += holiday_line_step
+                content_y += px(5)
+                rendered_count += 1
+                if rendered_count == 2:
+                    break
+
+
+def generate_month(year, month, output_png_path):
+    unconventional = load_unconventional_holidays()
+    family_events = load_family_events(year)
+    stem, _ = os.path.splitext(output_png_path)
+
+    img = Image.new("RGBA", (PAGE_WIDTH, PAGE_HEIGHT), (0, 0, 0, 0))
+    draw_month(ImageDraw.Draw(img), year, month, unconventional, family_events)
     print(f"Zapisywanie karty: {output_png_path} ({PAGE_WIDTH}x{PAGE_HEIGHT} px, przezroczyste tło)...")
     img.save(output_png_path, "PNG", dpi=(DPI, DPI), optimize=True)
     
-    # Miniatura zachowuje kanał alfa tak jak karta do druku.
-    preview_path = f"{os.path.splitext(output_png_path)[0]}_preview.png"
-    img.thumbnail((900, 1300), Image.Resampling.LANCZOS)
+    preview_path = f"{stem}_preview.png"
+    img.thumbnail((1800, 2600), Image.Resampling.LANCZOS)
     img.save(preview_path, "PNG", dpi=(DPI, DPI))
     print(f"Zapisano miniaturę podglądu: {preview_path}")
+
+    pdf_dir = os.path.join(os.path.dirname(stem), "output", "pdf")
+    os.makedirs(pdf_dir, exist_ok=True)
+    pdf_path = os.path.join(pdf_dir, f"{os.path.basename(stem)}.pdf")
+    pdf = PdfDrawing(pdf_path)
+    pdf.canvas.setTitle(f"{POLISH_MONTHS[month]} {year}")
+    draw_month(pdf, year, month, unconventional, family_events)
+    pdf.canvas.save()
+    print(f"Zapisano wektorową kartę PDF: {pdf_path}")
 
 if __name__ == "__main__":
     import sys
