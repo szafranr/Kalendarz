@@ -4,6 +4,7 @@
 #   ./generuj.sh 1       -> generuje Styczeń
 #   ./generuj.sh 2       -> generuje Luty
 #   ./generuj.sh all     -> generuje cały rok (1-12)
+#   ./generuj.sh biurkowy all -> generuje cały rok w formacie biurkowym
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DIR" || exit 1
@@ -23,5 +24,10 @@ if sys.version_info < (3, 10):
         "Odtwórz .venv w Pythonie 3.12 zgodnie z README.md lub wskaż inne środowisko w KALENDARZ_PYTHON."
     )
 ' || exit 1
+
+if [ "${1:-}" = "biurkowy" ]; then
+    shift
+    exec "$PYTHON_BIN" -B -m Biurkowy.generator_kalendarza "${1:-1}"
+fi
 
 exec "$PYTHON_BIN" "$DIR/generator_kalendarza.py" "${1:-1}"

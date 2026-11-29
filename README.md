@@ -49,3 +49,20 @@ do dwóch pełnych świąt nietypowych na dzień, zależnie od dostępnego miejs
 
 Generator korzysta z `wydarzenia_rodzinne.csv`, `swieta_nietypowe_2027.json`
 i listy polskich świąt zapisanej w kodzie.
+
+## Kalendarz biurkowy 210 × 100 mm
+
+```sh
+./Biurkowy/generuj.sh all
+```
+
+`./Biurkowy/generuj.sh 5` tworzy kartę maja. Generator korzysta z tego samego
+środowiska Python oraz z tych samych źródeł świąt i wydarzeń rodzinnych co A3.
+Karty poziome zapisuje bezpośrednio w katalogu `Biurkowy`, np.
+`Biurkowy/kalendarz_biurkowy_2027_05_210x100.png`.
+
+PNG ma 4961 × 2362 px, 600 DPI, przezroczyste tło i profil sRGB. Lewa połowa
+jest polem na zdjęcie. Po prawej wszystkie daty są ułożone chronologicznie
+w trzech kolumnach. Opisy mają 9 pkt. Pierwszeństwo mają święta oficjalne
+i wydarzenia rodzinne. Święta nietypowe są dobierane po długości opisu,
+maksymalnie dwa na dzień, jeśli mieszczą się w całości.
