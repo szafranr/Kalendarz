@@ -61,8 +61,9 @@ i listy polskich świąt zapisanej w kodzie.
 Karty poziome zapisuje bezpośrednio w katalogu `Biurkowy`, np.
 `Biurkowy/kalendarz_biurkowy_2027_05_210x100.png`.
 
-PNG ma 4961 × 2362 px, 600 DPI, przezroczyste tło i profil sRGB. Lewa połowa
-jest polem na zdjęcie. Po prawej wszystkie daty są ułożone chronologicznie
-w trzech kolumnach. Opisy mają 9 pkt. Pierwszeństwo mają święta oficjalne
-i wydarzenia rodzinne. Święta nietypowe są dobierane po długości opisu,
-maksymalnie dwa na dzień, jeśli mieszczą się w całości.
+PNG ma 4961 × 2362 px, 600 DPI, przezroczyste tło i profil sRGB. Daty są
+ułożone chronologicznie w czterech kolumnach na całej szerokości karty.
+Wszystkie opisy świąt oficjalnych, nietypowych i wydarzeń rodzinnych są
+wypisywane w całości. Generator dopasowuje rozmiar pisma do liczby wpisów
+w miesiącu. Dla danych z 2027 roku opisy w Arial Narrow Bold mają od około
+5,9 do 9 pkt. Jeśli tej czcionki brakuje, generator używa Arial Bold.

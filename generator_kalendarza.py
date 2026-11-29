@@ -201,9 +201,13 @@ def wrap_text(text, font, max_width):
     - zapobiega pozostawianiu rzymskich liczebników (I, II, III itp.) oznaczających np. I i II dzień świąt
       oraz wyrażeń w nawiasach typu (I, (II.
     """
+    return wrap_words(text.split(), font, max_width)
+
+
+def wrap_words(words, font, max_width):
+    """Zawija fragmenty, zachowując spacje wewnątrz każdego fragmentu."""
     ORPHANS = {'a', 'i', 'o', 'u', 'w', 'z', 'do', 'od', 'na', 'po', 'ze', 'we', 'za', 'dla', 'nad', 'pod'}
     ROMAN_NUMERALS = {'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'}
-    words = text.split()
     if not words:
         return []
     
@@ -216,18 +220,18 @@ def wrap_text(text, font, max_width):
             current_line.append(word)
         else:
             if current_line:
+                next_line = [word]
                 clean_w = current_line[-1].strip('()[]{}.,:;!?„”"\'')
                 while (len(current_line) > 1 and current_line[-1] != '•' and 
                        ((len(clean_w) == 1 and clean_w.isalpha()) or 
                         clean_w.lower() in ORPHANS or 
                         clean_w in ROMAN_NUMERALS) and
-                       text_width(f"{current_line[-1]} {word}", font) <= max_width):
-                    popped = current_line.pop()
-                    word = popped + " " + word
+                       text_width(" ".join([current_line[-1], *next_line]), font) <= max_width):
+                    next_line.insert(0, current_line.pop())
                     clean_w = current_line[-1].strip('()[]{}.,:;!?„”"\'') if current_line else ''
                 
                 lines.append(" ".join(current_line))
-                current_line = word.split()
+                current_line = next_line
             else:
                 lines.append(word)
                 current_line = []

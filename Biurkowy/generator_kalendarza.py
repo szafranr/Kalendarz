@@ -1,6 +1,8 @@
 import calendar
 import sys
 from dataclasses import dataclass, field
+from itertools import accumulate, combinations, pairwise
+from math import ceil
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -22,6 +24,7 @@ from generator_kalendarza import (
     load_unconventional_holidays,
     text_width,
     wrap_text,
+    wrap_words,
 )
 
 
@@ -34,25 +37,24 @@ def font(points):
 
 
 PAGE_WIDTH, PAGE_HEIGHT = mm(210), mm(100)
-PANEL_LEFT = PAGE_WIDTH // 2 + mm(2.5)
+PANEL_LEFT = mm(3)
 PANEL_RIGHT = PAGE_WIDTH - mm(3)
-GRID_TOP, GRID_BOTTOM = mm(11.5), PAGE_HEIGHT - mm(3)
+GRID_TOP, GRID_BOTTOM = mm(9), PAGE_HEIGHT - mm(3)
+COLUMN_COUNT = 4
 COLUMN_GAP = mm(1.5)
-COLUMN_WIDTH = (PANEL_RIGHT - PANEL_LEFT - 2 * COLUMN_GAP) // 3
-DATE_WIDTH = mm(6)
-DAY_MIN_HEIGHT = mm(5.4)
-LINE_HEIGHT = mm(3.8)
-ENTRY_PADDING = mm(1.2)
-MARKER_WIDTH = mm(1.65)
-TEXT_WIDTH = COLUMN_WIDTH - DATE_WIDTH - MARKER_WIDTH - mm(0.7)
+COLUMN_WIDTH = (PANEL_RIGHT - PANEL_LEFT - (COLUMN_COUNT - 1) * COLUMN_GAP) // COLUMN_COUNT
+DATE_WIDTH = mm(5)
+DAY_MIN_HEIGHT = mm(4.4)
+ENTRY_PADDING = mm(0.6)
+MARKER_WIDTH = mm(1.3)
+TEXT_WIDTH = COLUMN_WIDTH - DATE_WIDTH - MARKER_WIDTH - mm(0.55)
 
-TITLE_FONT = font(20)
-YEAR_FONT = font(15)
-DAY_FONT = font(10.5)
-WEEKDAY_FONT = font(6)
-ENTRY_FONT = font(9)
-MARKER_FONT = font(7)
-MARKER_OFFSET = ENTRY_FONT.getmetrics()[0] - MARKER_FONT.getmetrics()[0]
+TITLE_FONT = font(16)
+YEAR_FONT = font(13)
+DAY_FONT = font(8.5)
+WEEKDAY_FONT = font(5)
+NARROW_FONT_PATH = Path(FONT_PATH).with_name("Arial Narrow Bold.ttf")
+ENTRY_FONT_PATH = str(NARROW_FONT_PATH) if NARROW_FONT_PATH.is_file() else FONT_PATH
 WEEKDAYS = ("PON", "WTO", "ŚRO", "CZW", "PIĄ", "SOB", "NIE")
 
 
@@ -69,14 +71,13 @@ class Day:
     weekday: int
     color: tuple
     entries: list[Entry] = field(default_factory=list)
-    unusual: list[Entry] = field(default_factory=list)
 
-    def height(self, extra_lines=0):
-        lines = sum(len(entry.lines) for entry in self.entries) + extra_lines
-        return max(DAY_MIN_HEIGHT, lines * LINE_HEIGHT + ENTRY_PADDING)
+    def height(self, line_height):
+        lines = sum(len(entry.lines) for entry in self.entries)
+        return max(DAY_MIN_HEIGHT, lines * line_height + ENTRY_PADDING)
 
 
-def build_days(year, month, unconventional, family_events):
+def build_days(year, month, unconventional, family_events, entry_font):
     first_weekday, days_in_month = calendar.monthrange(year, month)
     days = []
     for number in range(1, days_in_month + 1):
@@ -90,74 +91,86 @@ def build_days(year, month, unconventional, family_events):
             color = COLOR_SATURDAY
         day = Day(number, weekday, color)
         if official:
-            day.entries.append(Entry(wrap_text(official, ENTRY_FONT, TEXT_WIDTH), COLOR_RED))
+            day.entries.append(Entry(wrap_text(official, entry_font, TEXT_WIDTH), COLOR_RED))
         for event in family_events.get(date, []):
             style = BADGE_COLORS.get(event["typ"], BADGE_COLORS["inne"])
             label = event["opis"] or event["raw_typ"] or style["label"]
-            day.entries.append(Entry(wrap_text(label, ENTRY_FONT, TEXT_WIDTH), style["text"], "♦"))
+            day.entries.append(Entry(wrap_text(label, entry_font, TEXT_WIDTH), style["text"], "♦"))
+        holiday_words = []
         for holiday in unconventional.get(date, []):
-            lines = wrap_text(holiday, ENTRY_FONT, TEXT_WIDTH)
-            if lines and all(text_width(line, ENTRY_FONT) <= TEXT_WIDTH for line in lines):
-                day.unusual.append(Entry(lines, COLOR_TEXT_MAIN, "•"))
+            words = holiday.split()
+            if words:
+                if holiday_words:
+                    words[0] = f"• {words[0]}"
+                holiday_words.extend(words)
+        if holiday_words:
+            lines = wrap_words(holiday_words, entry_font, TEXT_WIDTH)
+            day.entries.append(Entry(lines, COLOR_TEXT_MAIN, "•"))
         days.append(day)
     return days
 
 
-def fill_column(days):
-    available = GRID_BOTTOM - GRID_TOP - sum(day.height() for day in days)
-    if available < 0:
-        raise ValueError("Za mało miejsca w kolumnie na święta oficjalne i wydarzenia rodzinne.")
+def layout_month(year, month, unconventional, family_events):
+    # Najpierw największy rozmiar, potem kolejne rozmiary co piksel druku.
+    for size in range(75, 39, -1):
+        entry_font = ImageFont.truetype(ENTRY_FONT_PATH, size)
+        line_height = ceil(size * 1.18)
+        days = build_days(year, month, unconventional, family_events, entry_font)
+        if any(
+            text_width(line, entry_font) > TEXT_WIDTH
+            for day in days for entry in day.entries for line in entry.lines
+        ):
+            continue
+        totals = list(accumulate((day.height(line_height) for day in days), initial=0))
+        best_score = None
+        best_cuts = None
+        for cuts in combinations(range(1, len(days)), COLUMN_COUNT - 1):
+            boundaries = (0, *cuts, len(days))
+            heights = [totals[end] - totals[start] for start, end in pairwise(boundaries)]
+            score = (max(heights), sum(height ** 2 for height in heights))
+            if score[0] <= GRID_BOTTOM - GRID_TOP and (best_score is None or score < best_score):
+                best_score = score
+                best_cuts = boundaries
+        if best_cuts is not None:
+            return [days[start:end] for start, end in pairwise(best_cuts)], entry_font, line_height
+    raise ValueError(f"Opisy na miesiąc {month:02d}/{year} nie mieszczą się w czterech kolumnach.")
 
-    # Najpierw po jednym święcie na dzień. Krótszy wpis pozwala opisać więcej dni.
-    for _ in range(2):
-        candidates = []
-        for day in days:
-            if day.unusual:
-                entry = min(day.unusual, key=lambda item: len(item.lines))
-                extra = day.height(len(entry.lines)) - day.height()
-                candidates.append((extra, day, entry))
-        for extra, day, entry in sorted(candidates, key=lambda item: item[0]):
-            if extra <= available:
-                day.entries.append(entry)
-                day.unusual.remove(entry)
-                available -= extra
 
-
-def draw_column(draw, x, days):
-    fill_column(days)
+def draw_column(draw, x, days, entry_font, line_height):
+    marker_font = ImageFont.truetype(ENTRY_FONT_PATH, min(50, entry_font.size))
+    marker_offset = entry_font.getmetrics()[0] - marker_font.getmetrics()[0]
     y = GRID_TOP
     for day in days:
-        end_y = y + day.height()
+        end_y = y + day.height(line_height)
         center_x = x + DATE_WIDTH // 2
-        draw.text((center_x, y + mm(0.4)), str(day.number), anchor="mt", font=DAY_FONT, fill=day.color)
-        draw.text((center_x, y + mm(3.2)), WEEKDAYS[day.weekday], anchor="mt", font=WEEKDAY_FONT, fill=day.color)
+        draw.text((center_x, y + mm(0.35)), str(day.number), anchor="mt", font=DAY_FONT, fill=day.color)
+        draw.text((center_x, y + mm(2.7)), WEEKDAYS[day.weekday], anchor="mt", font=WEEKDAY_FONT, fill=day.color)
         marker_x = x + DATE_WIDTH
         text_x = marker_x + MARKER_WIDTH
         text_y = y + ENTRY_PADDING // 2
         for entry in day.entries:
             if entry.marker:
-                draw.text((marker_x, text_y + MARKER_OFFSET), entry.marker, font=MARKER_FONT, fill=entry.color)
+                draw.text((marker_x, text_y + marker_offset), entry.marker, font=marker_font, fill=entry.color)
             for line in entry.lines:
-                draw.text((text_x, text_y), line, font=ENTRY_FONT, fill=entry.color)
-                text_y += LINE_HEIGHT
+                draw.text((text_x, text_y), line, font=entry_font, fill=entry.color)
+                text_y += line_height
         draw.line((x, end_y - 1, x + COLUMN_WIDTH - 1, end_y - 1), fill=COLOR_BORDER, width=3)
         y = end_y
 
 
 def generate_month(year, month, unconventional, family_events):
+    columns, entry_font, line_height = layout_month(year, month, unconventional, family_events)
     image = Image.new("RGBA", (PAGE_WIDTH, PAGE_HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    draw.text((PANEL_LEFT, mm(3)), POLISH_MONTHS[month], anchor="lt", font=TITLE_FONT, fill=COLOR_TEXT_MAIN)
-    draw.text((PANEL_RIGHT, mm(4)), str(year), anchor="rt", font=YEAR_FONT, fill=COLOR_ACCENT)
-    draw.line((PANEL_LEFT, mm(10.2), PANEL_RIGHT, mm(10.2)), width=3, fill=COLOR_BORDER)
-    days = build_days(year, month, unconventional, family_events)
-    first_cut, second_cut = (len(days) + 2) // 3, (2 * len(days) + 1) // 3
-    for column, column_days in enumerate((days[:first_cut], days[first_cut:second_cut], days[second_cut:])):
-        draw_column(draw, PANEL_LEFT + column * (COLUMN_WIDTH + COLUMN_GAP), column_days)
+    draw.text((PANEL_LEFT, mm(2.5)), POLISH_MONTHS[month], anchor="lt", font=TITLE_FONT, fill=COLOR_TEXT_MAIN)
+    draw.text((PANEL_RIGHT, mm(3)), str(year), anchor="rt", font=YEAR_FONT, fill=COLOR_ACCENT)
+    draw.line((PANEL_LEFT, mm(7.8), PANEL_RIGHT, mm(7.8)), width=3, fill=COLOR_BORDER)
+    for column, days in enumerate(columns):
+        draw_column(draw, PANEL_LEFT + column * (COLUMN_WIDTH + COLUMN_GAP), days, entry_font, line_height)
 
     path = Path(__file__).resolve().parent / f"kalendarz_biurkowy_{year}_{month:02d}_210x100.png"
     image.save(path, "PNG", dpi=(DPI, DPI), icc_profile=SRGB_PROFILE, optimize=True)
-    print(f"Zapisano {path.name} ({PAGE_WIDTH} × {PAGE_HEIGHT} px, {DPI} DPI)")
+    print(f"Zapisano {path.name} ({PAGE_WIDTH} × {PAGE_HEIGHT} px, {DPI} DPI, opisy {entry_font.size * 72 / DPI:.2f} pkt)")
 
 
 if __name__ == "__main__":

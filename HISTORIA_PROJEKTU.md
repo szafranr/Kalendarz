@@ -264,3 +264,8 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 - Dodano osobny generator 12 poziomych kart PNG 600 DPI w katalogu `Biurkowy`.
 - Lewa połowa jest przezroczysta i przeznaczona na zdjęcie. Prawa połowa mieści chronologiczny wykaz dni z opisami w trzech kolumnach.
 - Źródła świąt i wydarzeń są wspólne z kartami A3. Święta oficjalne i wydarzenia rodzinne mają pierwszeństwo przy układaniu opisów.
+
+### Iteracja 22 – Cztery kolumny kalendarza biurkowego (2026-11-29)
+
+- Kalendarium wykorzystuje całą szerokość karty. Daty są rozmieszczone w czterech kolumnach o zbliżonej wysokości.
+- Wyświetlane są wszystkie święta i wydarzenia. Generator dobiera rozmiar pisma osobno dla każdego miesiąca, a opisy świąt nietypowych rozdziela punktorem.
