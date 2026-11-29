@@ -6,15 +6,36 @@ tygodnia, kratki i plakietki są bez wypełnienia.
 
 ## Uruchomienie na macOS
 
+Generator wymaga Pythona 3.10 lub nowszego. Poniższe polecenia używają
+Pythona 3.12. Jeśli masz Homebrew i brakuje polecenia `python3.12`,
+zainstaluj je przez `brew install python@3.12`.
+
+W katalogu projektu uruchom:
+
 ```sh
-python3 -m venv .venv
-.venv/bin/python3 -m pip install Pillow ReportLab
-./generuj.sh all
+python3.12 -m venv .venv &&
+  .venv/bin/python3 -m pip install Pillow ReportLab &&
+  ./generuj.sh all
 ```
 
 `./generuj.sh all` tworzy komplet w obu formatach, a `./generuj.sh 5` tylko
 kartę maja. Aby użyć istniejącego Pythona z Pillow i ReportLab, wskaż go
 w zmiennej `KALENDARZ_PYTHON`.
+
+### Istniejące środowisko z Pythonem 3.9
+
+Jeśli pojawia się błąd `reportlab requires 3.10+`, najpierw sprawdź
+`python3.12 --version`. Potem przenieś stare środowisko do kopii zapasowej
+i utwórz je od nowa:
+
+```sh
+python3.12 --version &&
+  backup="$(mktemp -d .venv-backup-XXXXXX)" &&
+  mv .venv "$backup/" &&
+  python3.12 -m venv .venv &&
+  .venv/bin/python3 -m pip install Pillow ReportLab &&
+  ./generuj.sh all
+```
 
 ## Pliki wynikowe
 

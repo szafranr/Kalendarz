@@ -248,3 +248,8 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 ### Iteracja 18 – Wcięcie opisów świąt nietypowych (2026-11-29)
 
 - Wszystkie wiersze opisu zaczynają się w tym samym miejscu, za punktorem. Szerokość dostępna do zawijania tekstu uwzględnia wcięcie.
+
+### Iteracja 19 – Uruchamianie na macOS ze starszym Pythonem (2026-11-29)
+
+- Skrypt sprawdza dostępność i wersję Pythona przed uruchomieniem generatora.
+- README opisuje odtworzenie środowiska `.venv` w Pythonie 3.12 oraz instalację Pillow i ReportLab.
