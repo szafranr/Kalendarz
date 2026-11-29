@@ -1,6 +1,6 @@
 # Kalendarz 2027
 
-Generator tworzy 12 pionowych kart A3 (297 × 420 mm) w formatach PDF i PNG.
+Generator tworzy 12 pionowych kart A3 (297 × 420 mm) w formacie PNG.
 Na każdej karcie widać napisy i obramowania. Pole na zdjęcie, nagłówki dni
 tygodnia, kratki i plakietki są bez wypełnienia.
 
@@ -14,39 +14,35 @@ W katalogu projektu uruchom:
 
 ```sh
 python3.12 -m venv .venv &&
-  .venv/bin/python3 -m pip install Pillow ReportLab &&
+  .venv/bin/python3 -m pip install Pillow &&
   ./generuj.sh all
 ```
 
-`./generuj.sh all` tworzy komplet w obu formatach, a `./generuj.sh 5` tylko
-kartę maja. Aby użyć istniejącego Pythona z Pillow i ReportLab, wskaż go
-w zmiennej `KALENDARZ_PYTHON`.
+`./generuj.sh all` tworzy komplet kart PNG, a `./generuj.sh 5` tylko
+kartę maja. Aby użyć istniejącego Pythona z Pillow, wskaż go w zmiennej
+`KALENDARZ_PYTHON`.
 
 ### Istniejące środowisko z Pythonem 3.9
 
-Jeśli pojawia się błąd `reportlab requires 3.10+`, najpierw sprawdź
-`python3.12 --version`. Potem przenieś stare środowisko do kopii zapasowej
-i utwórz je od nowa:
+Jeśli `.venv` używa Pythona 3.9, przenieś stare środowisko do kopii
+zapasowej i utwórz je ponownie w Pythonie 3.12:
 
 ```sh
 python3.12 --version &&
   backup="$(mktemp -d .venv-backup-XXXXXX)" &&
   mv .venv "$backup/" &&
   python3.12 -m venv .venv &&
-  .venv/bin/python3 -m pip install Pillow ReportLab &&
+  .venv/bin/python3 -m pip install Pillow &&
   ./generuj.sh all
 ```
 
 ## Pliki wynikowe
 
-- `output/pdf/kalendarz_2027_MM_A3.pdf` — karta do druku z osadzoną czcionką
-  Arial Bold oraz wektorowymi liniami i obramowaniami.
-- `kalendarz_2027_MM_A3.png` — karta do druku z kanałem alfa (7016 × 9921 px,
-  600 DPI), np. do nałożenia na zdjęcie w edytorze drukarni.
-- `kalendarz_2027_MM_A3_preview.png` — przezroczysty podgląd o szerokości
-  1800 px.
+Każdy plik `kalendarz_2027_MM_A3.png` jest renderowany bezpośrednio
+w rozmiarze 7016 × 9921 px (600 DPI). PNG ma bezstratną kompresję,
+przezroczyste tło i osadzony profil kolorów sRGB.
 
-Do próby druku wybierz kartę maja w PDF i skalę 100%. Przy składaniu karty
+Do próby druku wybierz kartę maja w PNG i skalę 100%. Przy składaniu karty
 ze zdjęciem użyj jasnego podłoża w obszarze kalendarium, żeby zachować
 kontrast ciemnych opisów. Opisy świąt mają około 10,6 pkt. Generator wypisuje
 do dwóch pełnych świąt nietypowych na dzień, zależnie od dostępnego miejsca.

@@ -8,7 +8,7 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 
 - **Rok kalendarzowy:** 2027
 - **Struktura:** 12 kart (każdy miesiąc to jedna karta) + opcjonalna okładka
-- **Docelowy format wyjściowy:** Pionowe karty A3 w formacie wektorowego PDF oraz PNG RGBA (7016 × 9921 px, 600 DPI), z tłem bez wypełnienia na całej stronie
+- **Docelowy format wyjściowy:** Pionowe karty A3 w formacie PNG RGBA (7016 × 9921 px, 600 DPI) z przezroczystym tłem i profilem sRGB
 - **Zdjęcia własne:** Użytkownik nakłada zdjęcia w programie drukarni (nasze szablony kart posiadają precyzyjnie wyznaczony obszar / przezroczystość na zdjęcie)
 - **Zawartość każdego dnia:**
   - Numer dnia i nazwa dnia tygodnia
@@ -253,3 +253,8 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 
 - Skrypt sprawdza dostępność i wersję Pythona przed uruchomieniem generatora.
 - README opisuje odtworzenie środowiska `.venv` w Pythonie 3.12 oraz instalację Pillow i ReportLab.
+
+### Iteracja 20 – Karty do drukarni wyłącznie w PNG (2026-11-29)
+
+- Generator zapisuje pełnowymiarowe PNG 600 DPI z osadzonym profilem sRGB.
+- Usunięto eksport PDF, generowanie miniatur i zależność od ReportLab.

@@ -2,10 +2,7 @@ import os
 import json
 import csv
 import calendar
-from PIL import Image, ImageDraw, ImageFont
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.pdfgen.canvas import Canvas
+from PIL import Image, ImageCms, ImageDraw, ImageFont
 
 DPI = 600
 MM_PER_INCH = 25.4
@@ -13,7 +10,7 @@ PAGE_WIDTH_MM = 297
 PAGE_HEIGHT_MM = 420
 PAGE_WIDTH = round(PAGE_WIDTH_MM * DPI / MM_PER_INCH)
 PAGE_HEIGHT = round(PAGE_HEIGHT_MM * DPI / MM_PER_INCH)
-POINTS_PER_PIXEL = 72 / DPI
+SRGB_PROFILE = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
 
 
 def px(design_px):
@@ -62,8 +59,6 @@ BADGE_COLORS = {
 
 # Czcionki macOS
 FONT_PATH = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
-PDF_FONT = "CalendarArialBold"
-pdfmetrics.registerFont(TTFont(PDF_FONT, FONT_PATH))
 font_title = ImageFont.truetype(FONT_PATH, px(160))
 font_year = ImageFont.truetype(FONT_PATH, px(140))
 font_weekday = ImageFont.truetype(FONT_PATH, px(50))
@@ -195,8 +190,7 @@ def load_family_events(target_year=2027):
 
 def text_width(text, font):
     left, _, right, _ = font.getbbox(text)
-    pdf_width = pdfmetrics.stringWidth(text, PDF_FONT, font.size)
-    return max(right, pdf_width) - min(0, left)
+    return right - min(0, left)
 
 
 def wrap_text(text, font, max_width):
@@ -242,50 +236,7 @@ def wrap_text(text, font, max_width):
     return lines
 
 
-class PdfDrawing:
-    """Rysuje tekst i obramowania PDF we współrzędnych układu PNG."""
-
-    def __init__(self, path):
-        page_height_pt = PAGE_HEIGHT_MM * 72 / MM_PER_INCH
-        self.canvas = Canvas(
-            path,
-            pagesize=(PAGE_WIDTH_MM * 72 / MM_PER_INCH, page_height_pt),
-            initialFontName=PDF_FONT,
-            pageCompression=1,
-        )
-        self.canvas.scale(POINTS_PER_PIXEL, POINTS_PER_PIXEL)
-        self.page_height = page_height_pt / POINTS_PER_PIXEL
-
-    def text(self, xy, text, *, fill, font):
-        x, y = xy
-        ascent, _ = font.getmetrics()
-        self.canvas.setFillColorRGB(*(channel / 255 for channel in fill[:3]))
-        self.canvas.setFont(PDF_FONT, font.size)
-        self.canvas.drawString(x, self.page_height - y - ascent, text)
-
-    def line(self, xy, *, fill, width):
-        x1, y1, x2, y2 = xy
-        self.canvas.setStrokeColorRGB(*(channel / 255 for channel in fill[:3]))
-        self.canvas.setLineWidth(width)
-        self.canvas.line(x1, self.page_height - y1, x2, self.page_height - y2)
-
-    def rectangle(self, xy, *, outline, width):
-        self.rounded_rectangle(xy, radius=0, outline=outline, width=width)
-
-    def rounded_rectangle(self, xy, *, radius, outline, width):
-        x1, y1, x2, y2 = xy
-        inset = (width - 1) / 2
-        self.canvas.setStrokeColorRGB(*(channel / 255 for channel in outline[:3]))
-        self.canvas.setLineWidth(width)
-        self.canvas.roundRect(
-            x1 + inset, self.page_height - y2 + inset,
-            x2 - x1 - 2 * inset, y2 - y1 - 2 * inset,
-            max(0, radius - inset), stroke=1, fill=0,
-        )
-
-
 def draw_month(draw, year, month, unconventional, family_events):
-
     # --- NAGŁÓWEK MIESIĄCA ---
     month_name = POLISH_MONTHS[month]
     draw.text((MARGIN_LEFT + px(20), HEADER_Y1 + px(10)), month_name, fill=COLOR_TEXT_MAIN, font=font_title)
@@ -442,26 +393,11 @@ def draw_month(draw, year, month, unconventional, family_events):
 def generate_month(year, month, output_png_path):
     unconventional = load_unconventional_holidays()
     family_events = load_family_events(year)
-    stem, _ = os.path.splitext(output_png_path)
-
     img = Image.new("RGBA", (PAGE_WIDTH, PAGE_HEIGHT), (0, 0, 0, 0))
     draw_month(ImageDraw.Draw(img), year, month, unconventional, family_events)
     print(f"Zapisywanie karty: {output_png_path} ({PAGE_WIDTH}x{PAGE_HEIGHT} px, przezroczyste tło)...")
-    img.save(output_png_path, "PNG", dpi=(DPI, DPI), optimize=True)
-    
-    preview_path = f"{stem}_preview.png"
-    img.thumbnail((1800, 2600), Image.Resampling.LANCZOS)
-    img.save(preview_path, "PNG", dpi=(DPI, DPI))
-    print(f"Zapisano miniaturę podglądu: {preview_path}")
+    img.save(output_png_path, "PNG", dpi=(DPI, DPI), icc_profile=SRGB_PROFILE, optimize=True)
 
-    pdf_dir = os.path.join(os.path.dirname(stem), "output", "pdf")
-    os.makedirs(pdf_dir, exist_ok=True)
-    pdf_path = os.path.join(pdf_dir, f"{os.path.basename(stem)}.pdf")
-    pdf = PdfDrawing(pdf_path)
-    pdf.canvas.setTitle(f"{POLISH_MONTHS[month]} {year}")
-    draw_month(pdf, year, month, unconventional, family_events)
-    pdf.canvas.save()
-    print(f"Zapisano wektorową kartę PDF: {pdf_path}")
 
 if __name__ == "__main__":
     import sys
