@@ -164,19 +164,16 @@ def load_family_events(target_year=2027):
                                 opis = opis.replace("{lat}", str(roznica))
                             elif "{rocznica}" in opis:
                                 opis = opis.replace("{rocznica}", f"{roznica}.")
-                            else:
-                                if typ == "urodziny":
-                                    if "urodzin" in opis.lower():
-                                        opis = f"{opis} ({roznica} lat)"
-                                    else:
-                                        opis = f"{opis} ({roznica}. urodziny)"
-                                elif typ == "rocznica":
-                                    if "rocznic" in opis.lower():
-                                        opis = f"{opis} ({roznica}. rocznica)"
-                                    else:
-                                        opis = f"{opis} ({roznica}. rocznica)"
+                            elif typ in ("urodziny", "rocznica"):
+                                if roznica == 1:
+                                    jednostka = "rok"
+                                elif roznica % 10 in (2, 3, 4) and roznica % 100 not in (12, 13, 14):
+                                    jednostka = "lata"
                                 else:
-                                    opis = f"{opis} ({roznica}. jubileusz)"
+                                    jednostka = "lat"
+                                opis = f"{opis} {roznica} {jednostka}".strip()
+                            else:
+                                opis = f"{opis} ({roznica}. jubileusz)"
                     except ValueError:
                         pass
                 
@@ -222,7 +219,10 @@ def wrap_text(text, font, max_width):
     - zapobiega pozostawianiu rzymskich liczebników (I, II, III itp.) oznaczających np. I i II dzień świąt
       oraz wyrażeń w nawiasach typu (I, (II.
     """
-    return wrap_words(text.split(), font, max_width)
+    words = text.split()
+    if len(words) >= 2 and words[-2].isdecimal() and words[-1] in ("rok", "lata", "lat"):
+        words[-2:] = [" ".join(words[-2:])]
+    return wrap_words(words, font, max_width)
 
 
 def wrap_words(words, font, max_width):

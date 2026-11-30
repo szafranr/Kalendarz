@@ -54,7 +54,8 @@ oficjalnych zapisanej w kodzie. Święta typowe, np. Walentynki i Sylwester,
 są wypisywane z takim samym punktorem jak nietypowe i pojawiają się przed nimi.
 W JSON-ie świąt nietypowych
 kolejność wpisów w danym dniu wyznacza kolejność sprawdzania, czy zmieszczą
-się one na karcie A3.
+się one na karcie A3. Przy urodzinach i rocznicach z podanym rokiem
+początkowym generator dopisuje liczbę lat bez nawiasów, np. `Kamil 39 lat`.
 
 ## Kalendarz biurkowy 210 × 100 mm
 
@@ -76,5 +77,6 @@ skali 100%.
 Święta oficjalne i typowe mają pierwszeństwo przed wydarzeniami rodzinnymi
 i świętami nietypowymi. Opisy i etykiety wydarzeń we wszystkich miesiącach
 mają około 6,7 pkt. Wydarzenia rodzinne są w osobnych kolorowych obramowaniach.
-W ciasnej kratce zostaje pełny opis, a pomijana jest etykieta, która powtarza
-informację z opisu. Wolne miejsce mieści do dwóch świąt nietypowych.
+W ciasnej kratce pełny opis ma pierwszeństwo. Etykieta może trafić do tego
+samego wiersza albo zostać pominięta. Wolne miejsce mieści do dwóch świąt
+nietypowych.

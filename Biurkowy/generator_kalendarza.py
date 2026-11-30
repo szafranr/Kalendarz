@@ -132,7 +132,7 @@ def bulleted_entry(name, entry_font, width):
     return Entry(text_block(name, entry_font, width - indent), COLOR_TEXT_MAIN, bullet=True)
 
 
-def priority_entries(official, typical, family, width, *, omit_redundant):
+def priority_entries(official, typical, family, width, *, compact_labels):
     entry_font = ENTRY_FONT
     entries = []
     if official:
@@ -141,11 +141,17 @@ def priority_entries(official, typical, family, width, *, omit_redundant):
     for event in family:
         kind = event["typ"]
         style = BADGE_COLORS.get(kind, BADGE_COLORS["inne"])
-        label = family_badge_label(event, omit_redundant=omit_redundant)
+        label = family_badge_label(event, omit_redundant=compact_labels)
         badge_width = width - 2 * CELL_PADDING
+        block = text_block(event["opis"], entry_font, badge_width)
+        tag = text_block(f"♦ {label}", entry_font, badge_width) if label else None
+        if compact_labels and label:
+            inline = text_block(f"♦ {label} · {event['opis']}", entry_font, badge_width)
+            if inline.width <= badge_width and inline.height <= block.height:
+                block = inline
+            tag = None
         entries.append(Entry(
-            text_block(event["opis"], entry_font, badge_width), style["text"],
-            tag=text_block(f"♦ {label}", entry_font, badge_width) if label else None, border=style["border"],
+            block, style["text"], tag=tag, border=style["border"],
             border_width=mm(0.23 if event["wyroznienie"] or kind == "rocznica" else 0.15),
         ))
     return entries
@@ -160,9 +166,9 @@ def draw_day(draw, bounds, date, number, color, official, typical, family, uncon
     y = date_top + mm(3.2)
     bottom = y2 - CELL_PADDING
     width = x2 - CELL_PADDING - x
-    # W ciasnej kratce pełny opis ma pierwszeństwo przed powtórzoną etykietą.
-    for omit_redundant in (False, True):
-        entries = priority_entries(official, typical, family, width, omit_redundant=omit_redundant)
+    # W ciasnej kratce pełny opis ma pierwszeństwo przed osobną etykietą.
+    for compact_labels in (False, True):
+        entries = priority_entries(official, typical, family, width, compact_labels=compact_labels)
         height = sum(entry.height + ENTRY_GAP for entry in entries) - ENTRY_GAP
         if y + height <= bottom and all(entry.width <= width for entry in entries):
             break

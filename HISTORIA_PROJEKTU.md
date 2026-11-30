@@ -27,8 +27,8 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 - **Typy wydarzeń:** `urodziny`, `rocznica`, `imieniny`, `inne`
 - **Wyróżnienie:** `tak` / `nie`
 - **Automatyczne przeliczanie:** Generator sam oblicza różnicę lat w stosunku do roku 2027 i automatycznie formatuje podpis, np.:
-  - `Babcia Ania` + `1952` -> `Babcia Ania (75. urodziny)`
-  - `Ślub Kasi i Tomka` + `2012` -> `Ślub Kasi i Tomka (15. rocznica)`
+  - `Babcia Ania` + `1952` -> `Babcia Ania 75 lat`
+  - `Ślub Kasi i Tomka` + `2012` -> `Ślub Kasi i Tomka 15 lat`
 
 ---
 
@@ -284,3 +284,7 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 
 - Wspólne punktory i wcięcie dla świąt typowych oraz nietypowych działają w obu formatach.
 - Ujednolicono rozmiar opisów świąt i wydarzeń rodzinnych w każdym formacie. Wpis „Matura Mery” mieści się w jednym wierszu.
+
+### Iteracja 26 – Liczba lat bez nawiasów (2026-11-30)
+
+- Przy urodzinach i rocznicach automatyczny dopisek podaje liczbę lat bez nawiasów, np. „39 lat” lub „24 lata”.
