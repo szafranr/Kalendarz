@@ -2,7 +2,7 @@ data,rok_poczatkowy,typ,osoba_opis,wyróżnienie
 01-15,2023,rocznica,poznania się Gosi i Roberta,tak
 01-15,1988,urodziny,Kamil,tak
 08-25,1974,rocznica,ślubu Jadzi i Krzysztofa,tak
-01-18,,imieniny,Imieniny Gosi,tak
+01-18,,imieniny,Gosi,tak
 05-26,,inne,Dzień Mamy,nie
 11-23,1978,urodziny,Gosia,tak
 06-19,1975,urodziny,Robert,tak
@@ -17,23 +17,23 @@ data,rok_poczatkowy,typ,osoba_opis,wyróżnienie
 10-06,1975,urodziny,Piotr,tak
 09-10,2012,urodziny,Paweł,tak
 08-30,2003,urodziny,Kuba,tak
-04-17,,imieniny,Imieniny Roberta,tak
-07-01,,imieniny,Imieniny Halinki,tak
-07-26,,imieniny,Imieniny Hani,tak
-12-08,,imieniny,Imieniny Mery,tak
-04-23,,imieniny,Imieniny Wojtka,tak
-07-27,,imieniny,Imieniny Natalii,tak
-10-15,,imieniny,Imieniny Jadzi,tak
-07-25,,imieniny,Imieniny Krzysztofa,tak
-05-04,,imieniny,Imieniny Moniki,tak
-06-29,,imieniny,Imieniny Piotra i Pawła,tak
-07-25,,imieniny,Imieniny Kuby,tak
+04-17,,imieniny,Roberta,tak
+07-01,,imieniny,Halinki,tak
+07-26,,imieniny,Hani,tak
+12-08,,imieniny,Mery,tak
+04-23,,imieniny,Wojtka,tak
+07-27,,imieniny,Natalii,tak
+10-15,,imieniny,Jadzi,tak
+07-25,,imieniny,Krzysztofa,tak
+05-04,,imieniny,Moniki,tak
+06-29,,imieniny,Piotra i Pawła,tak
+07-25,,imieniny,Kuby,tak
 12-26,1969,urodziny,Kasia,tak
 09-27,1971,urodziny,Dorota,tak
-08-29,1975,urodziny,Paweł Stanach,tak
-02-06,,imieniny,Imieniny Doroty,tak
-02-13,,imieniny,Imieniny Kasi,tak
-07-18,,imieniny,Imieniny Kamila,tak
+08-29,1975,urodziny,Paweł,tak
+02-06,,imieniny,Doroty,tak
+02-13,,imieniny,Kasi,tak
+07-18,,imieniny,Kamila,tak
 04-26,2003,rocznica,ślubu Moniki i Piotra,tak
 04-05,1997,rocznica,ślubu Pawła i Anety,tak
 06-18,1988,rocznica,ślubu Kasi i Kazka,tak
