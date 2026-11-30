@@ -22,6 +22,7 @@ from generator_kalendarza import (
     draw_fitted_line,
     family_badge_label,
     load_family_events,
+    load_fun_holidays,
     load_typical_holidays,
     load_unconventional_holidays,
     text_width,
@@ -167,7 +168,7 @@ def priority_entries(official, typical, family, width, *, compact_labels):
     return entries
 
 
-def draw_day(draw, bounds, date, number, color, official, typical, family, unconventional):
+def draw_day(draw, bounds, date, number, color, official, typical, family, unconventional, fun=()):
     x1, y1, x2, y2 = bounds
     x = x1 + CELL_PADDING
     date_top = y1 + CELL_PADDING
@@ -189,20 +190,22 @@ def draw_day(draw, bounds, date, number, color, official, typical, family, uncon
         entry.draw(draw, x, y, width)
         y += entry.height + ENTRY_GAP
 
-    count = 0
-    for name in unconventional:
-        entry = bulleted_entry(name, ENTRY_FONT, width)
-        if not entry.block.lines or entry.width > width or y + entry.height > bottom:
-            continue
-        entry.draw(draw, x, y, width)
-        y += entry.height + ENTRY_GAP
-        count += 1
-        if count == 2:
-            break
+    for names, limit in ((unconventional, 2), (fun, len(fun))):
+        count = 0
+        for name in names:
+            entry = bulleted_entry(name, ENTRY_FONT, width)
+            if not entry.block.lines or entry.width > width or y + entry.height > bottom:
+                continue
+            entry.draw(draw, x, y, width)
+            y += entry.height + ENTRY_GAP
+            count += 1
+            if count == limit:
+                break
 
 
-def draw_month(draw, year, month, unconventional, family_events, *, typical_holidays=None):
+def draw_month(draw, year, month, unconventional, family_events, *, typical_holidays=None, fun_holidays=None):
     typical_holidays = typical_holidays or {}
+    fun_holidays = fun_holidays or {}
     draw.text((GRID_LEFT, BINDING_MARGIN), POLISH_MONTHS[month], anchor="lt", font=TITLE_FONT, fill=COLOR_TEXT_MAIN)
     draw.text((GRID_RIGHT, BINDING_MARGIN), str(year), anchor="rt", font=YEAR_FONT, fill=COLOR_ACCENT)
 
@@ -229,13 +232,16 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
             draw_day(
                 draw, bounds, date, number, COLOR_RED if official else weekday_colors[column],
                 official, typical_holidays.get(date, []), family_events.get(date, []),
-                unconventional.get(date, []),
+                unconventional.get(date, []), fun_holidays.get(date, []),
             )
 
 
-def generate_month(year, month, unconventional, family_events, *, typical_holidays=None):
+def generate_month(year, month, unconventional, family_events, *, typical_holidays=None, fun_holidays=None):
     image = Image.new("RGBA", (PAGE_WIDTH, PAGE_HEIGHT), (0, 0, 0, 0))
-    draw_month(ImageDraw.Draw(image), year, month, unconventional, family_events, typical_holidays=typical_holidays)
+    draw_month(
+        ImageDraw.Draw(image), year, month, unconventional, family_events,
+        typical_holidays=typical_holidays, fun_holidays=fun_holidays,
+    )
 
     path = Path(__file__).resolve().parent / f"kalendarz_biurkowy_{year}_{month:02d}_210x100.png"
     image.save(path, "PNG", dpi=(DPI, DPI), icc_profile=SRGB_PROFILE, optimize=True)
@@ -253,6 +259,7 @@ if __name__ == "__main__":
 
     holidays = load_unconventional_holidays()
     typical = load_typical_holidays()
+    fun = load_fun_holidays()
     family = load_family_events()
     for month in months:
-        generate_month(2027, month, holidays, family, typical_holidays=typical)
+        generate_month(2027, month, holidays, family, typical_holidays=typical, fun_holidays=fun)

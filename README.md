@@ -62,6 +62,11 @@ Imieniny mają wspólny wiersz typu i opisu, np. `Imieniny Gosi`. Długi wpis
 jest zwężany z zachowaniem wysokości pisma. Plakietki wydarzeń typu `inne`
 zawierają sam opis.
 
+Plik `swieta_smieszne_2027.json` zawiera wybrane nieoficjalne okazje
+z [Fun Holidays – Timeanddate](https://www.timeanddate.com/holidays/fun/).
+W obu formatach generator dodaje te wpisy na końcu dnia, jeśli pełny opis
+mieści się w pozostałym miejscu w kratce.
+
 ## Kalendarz biurkowy 210 × 100 mm
 
 ```sh

@@ -297,3 +297,8 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 
 - Imieniny są drukowane w jednym wierszu, np. „Imieniny Gosi”.
 - Wydarzenia typu `inne` mają plakietkę z samym opisem.
+
+### Iteracja 29 – Zabawne święta w wolnym miejscu kratek (2026-11-30)
+
+- Dodano wybór okazji z [Fun Holidays – Timeanddate](https://www.timeanddate.com/holidays/fun/) w pliku `swieta_smieszne_2027.json`.
+- Oba generatory wypisują je po dotychczasowych wpisach, gdy w kratce mieści się pełny opis.

@@ -103,6 +103,10 @@ def load_typical_holidays():
     return load_holidays("swieta_typowe_2027.json")
 
 
+def load_fun_holidays():
+    return load_holidays("swieta_smieszne_2027.json")
+
+
 def parse_date_key(d, target_year=2027):
     """Inteligentne parsowanie daty z CSV (MM-DD, DD-MM, YYYY-MM-DD)."""
     d = d.strip()
@@ -295,8 +299,9 @@ def draw_bulleted_holiday(draw, x, y, lines, indent, line_step):
     return y
 
 
-def draw_month(draw, year, month, unconventional, family_events, *, typical_holidays=None):
+def draw_month(draw, year, month, unconventional, family_events, *, typical_holidays=None, fun_holidays=None):
     typical_holidays = typical_holidays or {}
+    fun_holidays = fun_holidays or {}
     # --- NAGŁÓWEK MIESIĄCA ---
     month_name = POLISH_MONTHS[month]
     draw.text((MARGIN_LEFT + px(20), HEADER_Y1 + px(10)), month_name, fill=COLOR_TEXT_MAIN, font=font_title)
@@ -421,32 +426,37 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
                     text_y += holiday_line_step
                 content_y = badge_bottom + px(6)
 
-            # C. Do dwóch świąt nietypowych, o ile mieszczą się ich pełne opisy.
-            rendered_count = 0
-
-            for holiday in unconventional.get(date_key, []):
-                lines = wrap_text(holiday, font_holiday, holiday_text_width)
-                if not lines:
-                    continue
-                needed_h = len(lines) * holiday_line_step
-                if content_y + needed_h > cell_y2 - px(6):
-                    continue
-                if any(text_width(line, font_holiday) > holiday_text_width for line in lines):
-                    continue
-                content_y = draw_bulleted_holiday(
-                    draw, bullet_x, content_y, lines, holiday_indent, holiday_line_step
-                ) + px(5)
-                rendered_count += 1
-                if rendered_count == 2:
-                    break
+            # C. Do dwóch świąt nietypowych, a potem zabawne wpisy, jeśli się mieszczą.
+            extras = fun_holidays.get(date_key, [])
+            for names, limit in ((unconventional.get(date_key, []), 2), (extras, len(extras))):
+                rendered_count = 0
+                for holiday in names:
+                    lines = wrap_text(holiday, font_holiday, holiday_text_width)
+                    if not lines:
+                        continue
+                    needed_h = len(lines) * holiday_line_step
+                    if content_y + needed_h > cell_y2 - px(6):
+                        continue
+                    if any(text_width(line, font_holiday) > holiday_text_width for line in lines):
+                        continue
+                    content_y = draw_bulleted_holiday(
+                        draw, bullet_x, content_y, lines, holiday_indent, holiday_line_step
+                    ) + px(5)
+                    rendered_count += 1
+                    if rendered_count == limit:
+                        break
 
 
 def generate_month(year, month, output_png_path):
     unconventional = load_unconventional_holidays()
     typical = load_typical_holidays()
+    fun = load_fun_holidays()
     family_events = load_family_events(year)
     img = Image.new("RGBA", (PAGE_WIDTH, PAGE_HEIGHT), (0, 0, 0, 0))
-    draw_month(ImageDraw.Draw(img), year, month, unconventional, family_events, typical_holidays=typical)
+    draw_month(
+        ImageDraw.Draw(img), year, month, unconventional, family_events,
+        typical_holidays=typical, fun_holidays=fun,
+    )
     print(f"Zapisywanie karty: {output_png_path} ({PAGE_WIDTH}x{PAGE_HEIGHT} px, przezroczyste tło)...")
     img.save(output_png_path, "PNG", dpi=(DPI, DPI), icc_profile=SRGB_PROFILE, optimize=True)
 
