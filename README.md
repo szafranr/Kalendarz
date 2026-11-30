@@ -65,9 +65,14 @@ się one na karcie A3.
 Karty poziome zapisuje bezpośrednio w katalogu `Biurkowy`, np.
 `Biurkowy/kalendarz_biurkowy_2027_05_210x100.png`.
 
-PNG ma 4961 × 2362 px, 600 DPI, przezroczyste tło i profil sRGB. Daty są
-ułożone chronologicznie w czterech kolumnach na całej szerokości karty.
-Wszystkie opisy świąt oficjalnych, typowych, nietypowych i wydarzeń rodzinnych są
-wypisywane w całości. Generator dopasowuje rozmiar pisma do liczby wpisów
-w miesiącu. Dla danych z 2027 roku opisy w Arial Narrow Bold mają od około
-5,9 do 9 pkt. Jeśli tej czcionki brakuje, generator używa Arial Bold.
+PNG ma 4961 × 2362 px, 600 DPI, przezroczyste tło i profil sRGB. Miesiąc
+ma układ tygodniowy od poniedziałku do niedzieli, z osobną kratką dla każdego
+dnia. Siatka wypełnia kartę pod nagłówkiem. Górne 10 mm pozostaje wolne na
+zszycie kart, a marginesy po bokach i na dole mają 3 mm. Do wydruku użyj
+skali 100%.
+
+Święta oficjalne i typowe mają pierwszeństwo przed wydarzeniami rodzinnymi
+i świętami nietypowymi. Wydarzenia rodzinne mają osobne kolorowe obramowania
+z etykietą typu i pełnym opisem. Generator dopasowuje rozmiar pisma w kratce,
+aby zmieścić te wpisy, a w pozostałym miejscu wypisuje do dwóch pełnych świąt
+nietypowych według kolejności w pliku danych.

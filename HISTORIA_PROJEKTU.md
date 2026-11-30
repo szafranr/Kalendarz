@@ -274,3 +274,8 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 
 - Oba generatory korzystają z nowego pliku `swieta_typowe_2027.json`. Wpisy z tego pliku mają pierwszeństwo przed świętami nietypowymi.
 - Dzień Księgowego (Buchaltera) jest pierwszym wpisem z listy świąt nietypowych 9 czerwca.
+
+### Iteracja 24 – Siatka dni kalendarza biurkowego (2026-11-30)
+
+- Na kartach 210 × 100 mm zastosowano siatkę z osobną kratką na każdy dzień tygodnia. Kalendarium wypełnia dostępną powierzchnię pod nagłówkiem i górnym marginesem 10 mm na zszycie.
+- Zachowano kolejność wpisów z A3, czerwone oznaczenia niedziel i świąt oficjalnych, kolorowe obramowania wydarzeń rodzinnych oraz limit dwóch pełnych świąt nietypowych w kratce.
