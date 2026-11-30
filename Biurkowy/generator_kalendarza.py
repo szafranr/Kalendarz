@@ -19,6 +19,7 @@ from generator_kalendarza import (
     POLISH_MONTHS,
     SRGB_PROFILE,
     WEEKDAYS,
+    family_badge_label,
     load_family_events,
     load_typical_holidays,
     load_unconventional_holidays,
@@ -47,10 +48,9 @@ TITLE_FONT = font(14)
 YEAR_FONT = font(11)
 DAY_FONT = font(10)
 WEEKDAY_FONT = font(6.5)
-BADGE_FONT = font(4.8)
 NARROW_FONT_PATH = Path(FONT_PATH).with_name("Arial Narrow Bold.ttf")
 ENTRY_FONT_PATH = str(NARROW_FONT_PATH) if NARROW_FONT_PATH.is_file() else FONT_PATH
-ENTRY_FONTS = [ImageFont.truetype(ENTRY_FONT_PATH, size) for size in range(60, 34, -1)]
+ENTRY_FONT = ImageFont.truetype(ENTRY_FONT_PATH, round(6.7 * DPI / 72))
 
 
 @dataclass
@@ -91,47 +91,61 @@ class Entry:
     tag: TextBlock | None = None
     border: tuple | None = None
     border_width: int = 0
+    bullet: bool = False
+
+    @property
+    def indent(self):
+        return text_width("• ", self.block.font) if self.bullet else 0
 
     @property
     def width(self):
-        if self.tag is None:
-            return self.block.width
-        return max(self.tag.width, self.block.width) + 2 * CELL_PADDING
+        if self.border is None:
+            return self.block.width + self.indent
+        tag_width = self.tag.width if self.tag else 0
+        return max(tag_width, self.block.width) + 2 * CELL_PADDING
 
     @property
     def height(self):
-        if self.tag is None:
+        if self.border is None:
             return self.block.height
-        return self.tag.height + self.block.height + 3 * ENTRY_GAP
+        tag_height = self.tag.height + ENTRY_GAP if self.tag else 0
+        return self.block.height + tag_height + 2 * ENTRY_GAP
 
     def draw(self, draw, x, y, width):
-        if self.tag is not None:
+        if self.border is not None:
             draw.rounded_rectangle(
                 (x, y, x + width, y + self.height), radius=mm(0.45),
                 outline=self.border, width=self.border_width,
             )
             x += CELL_PADDING
             y += ENTRY_GAP
-            self.tag.draw(draw, x, y, self.color)
-            y += self.tag.height + ENTRY_GAP
-        self.block.draw(draw, x, y, self.color)
+            if self.tag:
+                self.tag.draw(draw, x, y, self.color)
+                y += self.tag.height + ENTRY_GAP
+        if self.bullet:
+            draw.text((x, y + self.block.baseline), "•", anchor="ls", font=self.block.font, fill=self.color)
+        self.block.draw(draw, x + self.indent, y, self.color)
 
 
-def priority_entries(official, typical, family, entry_font, width):
+def bulleted_entry(name, entry_font, width):
+    indent = text_width("• ", entry_font)
+    return Entry(text_block(name, entry_font, width - indent), COLOR_TEXT_MAIN, bullet=True)
+
+
+def priority_entries(official, typical, family, width, *, omit_redundant):
+    entry_font = ENTRY_FONT
     entries = []
     if official:
         entries.append(Entry(text_block(official, entry_font, width), COLOR_RED))
-    entries.extend(Entry(text_block(name, entry_font, width), COLOR_TEXT_MAIN) for name in typical)
+    entries.extend(bulleted_entry(name, entry_font, width) for name in typical)
     for event in family:
         kind = event["typ"]
         style = BADGE_COLORS.get(kind, BADGE_COLORS["inne"])
-        label = style["label"]
-        if kind not in BADGE_COLORS and event["raw_typ"]:
-            label = event["raw_typ"].upper()
+        label = family_badge_label(event, omit_redundant=omit_redundant)
         badge_width = width - 2 * CELL_PADDING
         entries.append(Entry(
             text_block(event["opis"], entry_font, badge_width), style["text"],
-            tag=text_block(f"♦ {label}", BADGE_FONT, badge_width), border=style["border"],
+            tag=text_block(f"♦ {label}", entry_font, badge_width) if label else None, border=style["border"],
             border_width=mm(0.23 if event["wyroznienie"] or kind == "rocznica" else 0.15),
         ))
     return entries
@@ -146,8 +160,9 @@ def draw_day(draw, bounds, date, number, color, official, typical, family, uncon
     y = date_top + mm(3.2)
     bottom = y2 - CELL_PADDING
     width = x2 - CELL_PADDING - x
-    for entry_font in ENTRY_FONTS:
-        entries = priority_entries(official, typical, family, entry_font, width)
+    # W ciasnej kratce pełny opis ma pierwszeństwo przed powtórzoną etykietą.
+    for omit_redundant in (False, True):
+        entries = priority_entries(official, typical, family, width, omit_redundant=omit_redundant)
         height = sum(entry.height + ENTRY_GAP for entry in entries) - ENTRY_GAP
         if y + height <= bottom and all(entry.width <= width for entry in entries):
             break
@@ -158,15 +173,13 @@ def draw_day(draw, bounds, date, number, color, official, typical, family, uncon
         entry.draw(draw, x, y, width)
         y += entry.height + ENTRY_GAP
 
-    indent = text_width("• ", entry_font)
     count = 0
     for name in unconventional:
-        block = text_block(name, entry_font, width - indent)
-        if not block.lines or block.width > width - indent or y + block.height > bottom:
+        entry = bulleted_entry(name, ENTRY_FONT, width)
+        if not entry.block.lines or entry.width > width or y + entry.height > bottom:
             continue
-        draw.text((x, y + block.baseline), "•", anchor="ls", font=entry_font, fill=COLOR_TEXT_MAIN)
-        block.draw(draw, x + indent, y, COLOR_TEXT_MAIN)
-        y += block.height + ENTRY_GAP
+        entry.draw(draw, x, y, width)
+        y += entry.height + ENTRY_GAP
         count += 1
         if count == 2:
             break

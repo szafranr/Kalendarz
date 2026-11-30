@@ -44,13 +44,15 @@ przezroczyste tło i osadzony profil kolorów sRGB.
 
 Do próby druku wybierz kartę maja w PNG i skalę 100%. Przy składaniu karty
 ze zdjęciem użyj jasnego podłoża w obszarze kalendarium, żeby zachować
-kontrast ciemnych opisów. Opisy świąt mają około 10,6 pkt. Generator wypisuje
-do dwóch pełnych świąt nietypowych na dzień, zależnie od dostępnego miejsca.
+kontrast ciemnych opisów. Wszystkie opisy świąt i wydarzeń rodzinnych mają
+około 10,6 pkt. Generator wypisuje do dwóch pełnych świąt nietypowych na dzień,
+zależnie od dostępnego miejsca.
 
 Oba generatory korzystają z `wydarzenia_rodzinne.csv`,
 `swieta_typowe_2027.json`, `swieta_nietypowe_2027.json` i listy świąt
 oficjalnych zapisanej w kodzie. Święta typowe, np. Walentynki i Sylwester,
-są wypisywane przed świętami nietypowymi. W JSON-ie świąt nietypowych
+są wypisywane z takim samym punktorem jak nietypowe i pojawiają się przed nimi.
+W JSON-ie świąt nietypowych
 kolejność wpisów w danym dniu wyznacza kolejność sprawdzania, czy zmieszczą
 się one na karcie A3.
 
@@ -72,7 +74,7 @@ zszycie kart, a marginesy po bokach i na dole mają 3 mm. Do wydruku użyj
 skali 100%.
 
 Święta oficjalne i typowe mają pierwszeństwo przed wydarzeniami rodzinnymi
-i świętami nietypowymi. Wydarzenia rodzinne mają osobne kolorowe obramowania
-z etykietą typu i pełnym opisem. Generator dopasowuje rozmiar pisma w kratce,
-aby zmieścić te wpisy, a w pozostałym miejscu wypisuje do dwóch pełnych świąt
-nietypowych według kolejności w pliku danych.
+i świętami nietypowymi. Opisy i etykiety wydarzeń we wszystkich miesiącach
+mają około 6,7 pkt. Wydarzenia rodzinne są w osobnych kolorowych obramowaniach.
+W ciasnej kratce zostaje pełny opis, a pomijana jest etykieta, która powtarza
+informację z opisu. Wolne miejsce mieści do dwóch świąt nietypowych.

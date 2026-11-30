@@ -64,12 +64,6 @@ font_year = ImageFont.truetype(FONT_PATH, px(140))
 font_weekday = ImageFont.truetype(FONT_PATH, px(50))
 font_day_num = ImageFont.truetype(FONT_PATH, px(96))
 font_holiday = ImageFont.truetype(FONT_PATH, px(44))
-font_family = ImageFont.truetype(FONT_PATH, px(38))
-font_badge_tag = ImageFont.truetype(FONT_PATH, px(25))
-
-# Bardziej kompaktowe czcionki gdy w jednym dniu są >= 2 wydarzenia
-font_family_compact = ImageFont.truetype(FONT_PATH, px(33))
-font_badge_tag_compact = ImageFont.truetype(FONT_PATH, px(22))
 
 POLISH_MONTHS = [
     "", "STYCZEŃ", "LUTY", "MARZEC", "KWIECIEŃ", "MAJ", "CZERWIEC",
@@ -202,6 +196,24 @@ def text_width(text, font):
     return right - min(0, left)
 
 
+def family_badge_label(event, *, omit_redundant=False):
+    kind = event["typ"]
+    description = event["opis"].casefold()
+    if kind in BADGE_COLORS:
+        stems = {"urodziny": "urodzin", "rocznica": "rocznic", "imieniny": "imienin"}
+        stem = stems.get(kind)
+        if omit_redundant and stem and stem in description:
+            return ""
+        return BADGE_COLORS[kind]["label"]
+    raw_type = event.get("raw_typ", "")
+    if not raw_type:
+        return BADGE_COLORS["inne"]["label"]
+    custom_label = raw_type.casefold()
+    if description == custom_label or description.startswith(custom_label + " "):
+        return ""
+    return raw_type.upper()
+
+
 def wrap_text(text, font, max_width):
     """
     Zawija tekst zgodnie z polskimi zasadami typografii i ortografii:
@@ -249,6 +261,14 @@ def wrap_words(words, font, max_width):
     return lines
 
 
+def draw_bulleted_holiday(draw, x, y, lines, indent, line_step):
+    draw.text((x, y), "•", fill=COLOR_TEXT_MAIN, font=font_holiday)
+    for line in lines:
+        draw.text((x + indent, y), line, fill=COLOR_TEXT_MAIN, font=font_holiday)
+        y += line_step
+    return y
+
+
 def draw_month(draw, year, month, unconventional, family_events, *, typical_holidays=None):
     typical_holidays = typical_holidays or {}
     # --- NAGŁÓWEK MIESIĄCA ---
@@ -288,8 +308,7 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
     grid_start_y = weekday_y2 + px(10)
     row_height = (GRID_Y2 - grid_start_y) / float(num_rows)
     holiday_line_step = px(52)
-    holiday_bullet = "•"
-    holiday_indent = round(text_width(f"{holiday_bullet} ", font_holiday))
+    holiday_indent = text_width("• ", font_holiday)
 
     for row_idx, week in enumerate(cal_matrix):
         cell_y1 = int(grid_start_y + row_idx * row_height)
@@ -312,7 +331,6 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
             official_name = OFFICIAL_HOLIDAYS_2027.get(date_key, "")
 
             day_family_events = family_events.get(date_key, [])
-            num_family_events = len(day_family_events)
 
             # Numer dnia
             num_color = COLOR_RED if (is_sunday or is_official_holiday) else (COLOR_SATURDAY if is_saturday else COLOR_TEXT_MAIN)
@@ -321,72 +339,55 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
             # Pozycja Y dla kolejnych wpisów w komórce
             content_y = cell_y1 + px(109)
             max_content_w = int(col_width - px(32))
+            bullet_x = cell_x1 + px(18)
+            holiday_text_width = max_content_w - holiday_indent
 
             # A. Święta oficjalne i typowe okazje
-            priority_holidays = [(name, COLOR_TEXT_MAIN) for name in typical_holidays.get(date_key, [])]
             if official_name:
-                priority_holidays.insert(0, (official_name, COLOR_RED))
-            for name, color in priority_holidays:
-                lines = wrap_text(name, font_holiday, max_content_w)
+                lines = wrap_text(official_name, font_holiday, max_content_w)
                 for line in lines:
-                    draw.text((cell_x1 + px(18), content_y), line, fill=color, font=font_holiday)
+                    draw.text((bullet_x, content_y), line, fill=COLOR_RED, font=font_holiday)
                     content_y += holiday_line_step
                 content_y += px(8)
 
-            # B. Wydarzenia rodzinne (obsługa 1, 2 lub więcej wydarzeń w jednym dniu)
-            if num_family_events > 0:
-                # Jeśli są >= 2 wydarzenia, używamy nieco bardziej dopasowanej czcionki, aby oba zmieściły się estetycznie
-                cur_font_family = font_family_compact if num_family_events >= 2 else font_family
-                cur_font_tag = font_badge_tag_compact if num_family_events >= 2 else font_badge_tag
-                line_step = px(38 if num_family_events >= 2 else 41)
-                desc_offset = px(30 if num_family_events >= 2 else 33)
+            for name in typical_holidays.get(date_key, []):
+                lines = wrap_text(name, font_holiday, holiday_text_width)
+                if lines:
+                    content_y = draw_bulleted_holiday(
+                        draw, bullet_x, content_y, lines, holiday_indent, holiday_line_step
+                    ) + px(5)
 
-                for ev_data in day_family_events:
-                    ev_type = ev_data['typ']
-                    raw_type = ev_data.get('raw_typ', '')
-                    is_rocznica = (ev_type == 'rocznica')
-                    is_highlighted = ev_data.get('wyroznienie', False) or is_rocznica
-                    
-                    badge_style = BADGE_COLORS.get(ev_type, BADGE_COLORS['inne'])
-                    # Etykieta plakietki
-                    tag_label = badge_style['label']
-                    if ev_type not in BADGE_COLORS and raw_type:
-                        tag_label = raw_type.upper()
-                    
-                    desc_text = ev_data['opis']
-                    
-                    badge_y1 = content_y
-                    wrapped_desc = wrap_text(desc_text, cur_font_family, max_content_w - px(32))
-                    text_bottom = max(
-                        (desc_offset + i * line_step + cur_font_family.getbbox(line)[3]
-                         for i, line in enumerate(wrapped_desc)),
-                        default=desc_offset,
-                    )
-                    badge_h = text_bottom + px(4)
-                    
-                    # Sprawdzenie czy zmieści się w granicach komórki
-                    if badge_y1 + badge_h <= cell_y2 - px(10):
-                        b_width = px(3 if is_highlighted else 2)
-                        draw.rounded_rectangle(
-                            [cell_x1 + px(10), badge_y1, cell_x2 - px(10), badge_y1 + badge_h],
-                            radius=px(8), outline=badge_style['border'], width=b_width
-                        )
-                        
-                        draw.text((cell_x1 + px(20), badge_y1 + px(6)), f"♦ {tag_label}", fill=badge_style['text'], font=cur_font_tag)
-                        
-                        # Treść opisu
-                        cur_text_y = badge_y1 + desc_offset
-                        for l in wrapped_desc:
-                            draw.text((cell_x1 + px(20), cur_text_y), l, fill=badge_style['text'], font=cur_font_family)
-                            cur_text_y += line_step
-                        
-                        content_y = badge_y1 + badge_h + px(6)
+            # B. Wydarzenia rodzinne
+            for event in day_family_events:
+                kind = event["typ"]
+                style = BADGE_COLORS.get(kind, BADGE_COLORS["inne"])
+                label = family_badge_label(event)
+                badge_text_width = int(col_width - px(40))
+                lines = wrap_text(f"♦ {label}", font_holiday, badge_text_width) if label else []
+                lines.extend(wrap_text(event["opis"], font_holiday, badge_text_width))
+                if not lines:
+                    continue
+                top = font_holiday.getbbox(lines[0])[1]
+                text_y = content_y + px(6) - top
+                text_bottom = max(
+                    index * holiday_line_step + font_holiday.getbbox(line)[3]
+                    for index, line in enumerate(lines)
+                )
+                badge_bottom = text_y + text_bottom + px(6)
+                if badge_bottom > cell_y2 - px(10):
+                    continue
+                highlighted = event["wyroznienie"] or kind == "rocznica"
+                draw.rounded_rectangle(
+                    [cell_x1 + px(10), content_y, cell_x2 - px(10), badge_bottom],
+                    radius=px(8), outline=style["border"], width=px(3 if highlighted else 2),
+                )
+                for line in lines:
+                    draw.text((cell_x1 + px(20), text_y), line, fill=style["text"], font=font_holiday)
+                    text_y += holiday_line_step
+                content_y = badge_bottom + px(6)
 
             # C. Do dwóch świąt nietypowych, o ile mieszczą się ich pełne opisy.
             rendered_count = 0
-            bullet_x = cell_x1 + px(18)
-            holiday_text_x = bullet_x + holiday_indent
-            holiday_text_width = max_content_w - holiday_indent
 
             for holiday in unconventional.get(date_key, []):
                 lines = wrap_text(holiday, font_holiday, holiday_text_width)
@@ -397,11 +398,9 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
                     continue
                 if any(text_width(line, font_holiday) > holiday_text_width for line in lines):
                     continue
-                draw.text((bullet_x, content_y), holiday_bullet, fill=COLOR_TEXT_MAIN, font=font_holiday)
-                for line in lines:
-                    draw.text((holiday_text_x, content_y), line, fill=COLOR_TEXT_MAIN, font=font_holiday)
-                    content_y += holiday_line_step
-                content_y += px(5)
+                content_y = draw_bulleted_holiday(
+                    draw, bullet_x, content_y, lines, holiday_indent, holiday_line_step
+                ) + px(5)
                 rendered_count += 1
                 if rendered_count == 2:
                     break

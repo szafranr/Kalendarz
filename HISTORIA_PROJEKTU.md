@@ -279,3 +279,8 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 
 - Na kartach 210 × 100 mm zastosowano siatkę z osobną kratką na każdy dzień tygodnia. Kalendarium wypełnia dostępną powierzchnię pod nagłówkiem i górnym marginesem 10 mm na zszycie.
 - Zachowano kolejność wpisów z A3, czerwone oznaczenia niedziel i świąt oficjalnych, kolorowe obramowania wydarzeń rodzinnych oraz limit dwóch pełnych świąt nietypowych w kratce.
+
+### Iteracja 25 – Punktory świąt typowych i jednolity rozmiar opisów (2026-11-30)
+
+- Wspólne punktory i wcięcie dla świąt typowych oraz nietypowych działają w obu formatach.
+- Ujednolicono rozmiar opisów świąt i wydarzeń rodzinnych w każdym formacie. Wpis „Matura Mery” mieści się w jednym wierszu.
