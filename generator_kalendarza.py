@@ -47,13 +47,11 @@ BADGE_COLORS = {
     },
     'imieniny': {
         'border': (99, 102, 241, 255),
-        'text': (55, 48, 163, 255),
-        'label': 'IMIENINY'
+        'text': (55, 48, 163, 255)
     },
     'inne': {
         'border': (34, 197, 94, 255),
-        'text': (22, 101, 52, 255),
-        'label': 'WAŻNE'
+        'text': (22, 101, 52, 255)
     }
 }
 
@@ -179,7 +177,13 @@ def load_family_events(target_year=2027):
                                 opis = f"{opis} ({roznica}. jubileusz)"
                     except ValueError:
                         pass
-                
+
+                if typ == "imieniny":
+                    parts = opis.split(maxsplit=1)
+                    if parts and parts[0].casefold() == "imieniny":
+                        opis = parts[1] if len(parts) == 2 else ""
+                    opis = f"Imieniny {opis}".strip()
+
                 if date_key not in events:
                     events[date_key] = []
                 
@@ -197,23 +201,37 @@ def text_width(text, font):
     return right - min(0, left)
 
 
+def draw_fitted_line(draw, xy, text, *, font, fill, width, anchor=None):
+    if text_width(text, font) <= width:
+        draw.text(xy, text, font=font, fill=fill, anchor=anchor)
+        return
+
+    # Zachowaj wysokość pisma, gdy pełny wpis imienin jest za szeroki.
+    left, top, right, bottom = font.getbbox(text, anchor=anchor)
+    mask = Image.new("L", (right - left, bottom - top))
+    ImageDraw.Draw(mask).text((-left, -top), text, font=font, fill=255, anchor=anchor)
+    fitted = mask.resize((width, mask.height), Image.Resampling.LANCZOS)
+    x, y = xy
+    draw.bitmap((x, y + top), fitted, fill=fill)
+
+
 def family_badge_label(event, *, omit_redundant=False):
     kind = event["typ"]
-    description = event["opis"].casefold()
+    if kind in ("imieniny", "inne"):
+        return ""
     if kind == "rocznica":
         years = event.get("lata_rocznicy")
         label = BADGE_COLORS[kind]["label"]
         return f"{years}. {label}" if years else label
-    if kind in BADGE_COLORS:
-        stems = {"urodziny": "urodzin", "imieniny": "imienin"}
-        stem = stems.get(kind)
-        if omit_redundant and stem and stem in description:
+    description = event["opis"].casefold()
+    if kind == "urodziny":
+        if omit_redundant and "urodzin" in description:
             return ""
         return f"♦ {BADGE_COLORS[kind]['label']}"
     raw_type = event.get("raw_typ", "")
-    if not raw_type:
-        return f"♦ {BADGE_COLORS['inne']['label']}"
     custom_label = raw_type.casefold()
+    if custom_label in ("", "ważne"):
+        return ""
     if description == custom_label or description.startswith(custom_label + " "):
         return ""
     return f"♦ {raw_type.upper()}"
@@ -372,7 +390,10 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
                 label = family_badge_label(event)
                 badge_text_width = int(col_width - px(40))
                 lines = wrap_text(label, font_holiday, badge_text_width) if label else []
-                lines.extend(wrap_text(event["opis"], font_holiday, badge_text_width))
+                if kind == "imieniny":
+                    lines.append(event["opis"])
+                else:
+                    lines.extend(wrap_text(event["opis"], font_holiday, badge_text_width))
                 if not lines:
                     continue
                 top = font_holiday.getbbox(lines[0])[1]
@@ -390,7 +411,13 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
                     radius=px(8), outline=style["border"], width=px(3 if highlighted else 2),
                 )
                 for line in lines:
-                    draw.text((cell_x1 + px(20), text_y), line, fill=style["text"], font=font_holiday)
+                    position = (cell_x1 + px(20), text_y)
+                    if kind == "imieniny":
+                        draw_fitted_line(
+                            draw, position, line, font=font_holiday, fill=style["text"], width=badge_text_width
+                        )
+                    else:
+                        draw.text(position, line, fill=style["text"], font=font_holiday)
                     text_y += holiday_line_step
                 content_y = badge_bottom + px(6)
 

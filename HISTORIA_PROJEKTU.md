@@ -292,3 +292,8 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 ### Iteracja 27 – Nagłówki rocznic i opisy w dopełniaczu (2026-11-30)
 
 - W obu formatach nagłówek rocznicy ma postać „4. ROCZNICA”. Opisy rocznic w CSV zapisano w dopełniaczu.
+
+### Iteracja 28 – Jeden wiersz imienin i plakietki bez etykiety „Ważne” (2026-11-30)
+
+- Imieniny są drukowane w jednym wierszu, np. „Imieniny Gosi”.
+- Wydarzenia typu `inne` mają plakietkę z samym opisem.

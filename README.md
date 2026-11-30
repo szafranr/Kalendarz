@@ -58,6 +58,9 @@ się one na karcie A3. Przy urodzinach z podanym rokiem początkowym generator
 dopisuje wiek bez nawiasów, np. `Kamil 39 lat`. Rocznice mają nagłówek
 z liczbą lat, np. `4. ROCZNICA`. W polu `osoba_opis` rocznicy wpisz opis
 w dopełniaczu, np. `poznania się Gosi i Roberta`.
+Imieniny mają wspólny wiersz typu i opisu, np. `Imieniny Gosi`. Długi wpis
+jest zwężany z zachowaniem wysokości pisma. Plakietki wydarzeń typu `inne`
+zawierają sam opis.
 
 ## Kalendarz biurkowy 210 × 100 mm
 

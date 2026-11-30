@@ -19,6 +19,7 @@ from generator_kalendarza import (
     POLISH_MONTHS,
     SRGB_PROFILE,
     WEEKDAYS,
+    draw_fitted_line,
     family_badge_label,
     load_family_events,
     load_typical_holidays,
@@ -61,26 +62,31 @@ class TextBlock:
     height: int
     baseline: int
     line_step: int
+    fit_width: int | None = None
 
     def draw(self, draw, x, y, color):
         for index, line in enumerate(self.lines):
-            draw.text(
-                (x, y + self.baseline + index * self.line_step),
-                line, anchor="ls", font=self.font, fill=color,
-            )
+            position = (x, y + self.baseline + index * self.line_step)
+            if self.fit_width is None:
+                draw.text(position, line, anchor="ls", font=self.font, fill=color)
+            else:
+                draw_fitted_line(
+                    draw, position, line, anchor="ls", font=self.font, fill=color, width=self.fit_width
+                )
 
 
-def text_block(text, typeface, width):
-    lines = wrap_text(text, typeface, width)
+def text_block(text, typeface, width, *, single_line=False):
+    lines = [text] if single_line and text else wrap_text(text, typeface, width)
     if not lines:
         return TextBlock([], typeface, 0, 0, 0, 0)
     line_step = round(typeface.size * 1.1)
     bounds = [typeface.getbbox(line, anchor="ls") for line in lines]
     top = min(box[1] + index * line_step for index, box in enumerate(bounds))
     bottom = max(box[3] + index * line_step for index, box in enumerate(bounds))
+    measured_width = max(text_width(line, typeface) for line in lines)
     return TextBlock(
-        lines, typeface, max(text_width(line, typeface) for line in lines),
-        bottom - top, -top, line_step,
+        lines, typeface, min(measured_width, width) if single_line else measured_width,
+        bottom - top, -top, line_step, fit_width=width if single_line else None,
     )
 
 
@@ -143,7 +149,7 @@ def priority_entries(official, typical, family, width, *, compact_labels):
         style = BADGE_COLORS.get(kind, BADGE_COLORS["inne"])
         label = family_badge_label(event, omit_redundant=compact_labels)
         badge_width = width - 2 * CELL_PADDING
-        block = text_block(event["opis"], entry_font, badge_width)
+        block = text_block(event["opis"], entry_font, badge_width, single_line=kind == "imieniny")
         tag = text_block(label, entry_font, badge_width) if label else None
         if compact_labels and tag:
             is_anniversary = kind == "rocznica"
