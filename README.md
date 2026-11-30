@@ -47,8 +47,12 @@ ze zdjęciem użyj jasnego podłoża w obszarze kalendarium, żeby zachować
 kontrast ciemnych opisów. Opisy świąt mają około 10,6 pkt. Generator wypisuje
 do dwóch pełnych świąt nietypowych na dzień, zależnie od dostępnego miejsca.
 
-Generator korzysta z `wydarzenia_rodzinne.csv`, `swieta_nietypowe_2027.json`
-i listy polskich świąt zapisanej w kodzie.
+Oba generatory korzystają z `wydarzenia_rodzinne.csv`,
+`swieta_typowe_2027.json`, `swieta_nietypowe_2027.json` i listy świąt
+oficjalnych zapisanej w kodzie. Święta typowe, np. Walentynki i Sylwester,
+są wypisywane przed świętami nietypowymi. W JSON-ie świąt nietypowych
+kolejność wpisów w danym dniu wyznacza kolejność sprawdzania, czy zmieszczą
+się one na karcie A3.
 
 ## Kalendarz biurkowy 210 × 100 mm
 
@@ -63,7 +67,7 @@ Karty poziome zapisuje bezpośrednio w katalogu `Biurkowy`, np.
 
 PNG ma 4961 × 2362 px, 600 DPI, przezroczyste tło i profil sRGB. Daty są
 ułożone chronologicznie w czterech kolumnach na całej szerokości karty.
-Wszystkie opisy świąt oficjalnych, nietypowych i wydarzeń rodzinnych są
+Wszystkie opisy świąt oficjalnych, typowych, nietypowych i wydarzeń rodzinnych są
 wypisywane w całości. Generator dopasowuje rozmiar pisma do liczby wpisów
 w miesiącu. Dla danych z 2027 roku opisy w Arial Narrow Bold mają od około
 5,9 do 9 pkt. Jeśli tej czcionki brakuje, generator używa Arial Bold.

@@ -21,6 +21,7 @@ from generator_kalendarza import (
     POLISH_MONTHS,
     SRGB_PROFILE,
     load_family_events,
+    load_typical_holidays,
     load_unconventional_holidays,
     text_width,
     wrap_text,
@@ -77,7 +78,7 @@ class Day:
         return max(DAY_MIN_HEIGHT, lines * line_height + ENTRY_PADDING)
 
 
-def build_days(year, month, unconventional, family_events, entry_font):
+def build_days(year, month, unconventional, family_events, entry_font, typical_holidays):
     first_weekday, days_in_month = calendar.monthrange(year, month)
     days = []
     for number in range(1, days_in_month + 1):
@@ -92,6 +93,8 @@ def build_days(year, month, unconventional, family_events, entry_font):
         day = Day(number, weekday, color)
         if official:
             day.entries.append(Entry(wrap_text(official, entry_font, TEXT_WIDTH), COLOR_RED))
+        for name in typical_holidays.get(date, []):
+            day.entries.append(Entry(wrap_text(name, entry_font, TEXT_WIDTH), COLOR_TEXT_MAIN))
         for event in family_events.get(date, []):
             style = BADGE_COLORS.get(event["typ"], BADGE_COLORS["inne"])
             label = event["opis"] or event["raw_typ"] or style["label"]
@@ -110,12 +113,13 @@ def build_days(year, month, unconventional, family_events, entry_font):
     return days
 
 
-def layout_month(year, month, unconventional, family_events):
+def layout_month(year, month, unconventional, family_events, *, typical_holidays=None):
+    typical_holidays = typical_holidays or {}
     # Najpierw największy rozmiar, potem kolejne rozmiary co piksel druku.
     for size in range(75, 39, -1):
         entry_font = ImageFont.truetype(ENTRY_FONT_PATH, size)
         line_height = ceil(size * 1.18)
-        days = build_days(year, month, unconventional, family_events, entry_font)
+        days = build_days(year, month, unconventional, family_events, entry_font, typical_holidays)
         if any(
             text_width(line, entry_font) > TEXT_WIDTH
             for day in days for entry in day.entries for line in entry.lines
@@ -158,8 +162,10 @@ def draw_column(draw, x, days, entry_font, line_height):
         y = end_y
 
 
-def generate_month(year, month, unconventional, family_events):
-    columns, entry_font, line_height = layout_month(year, month, unconventional, family_events)
+def generate_month(year, month, unconventional, family_events, *, typical_holidays=None):
+    columns, entry_font, line_height = layout_month(
+        year, month, unconventional, family_events, typical_holidays=typical_holidays
+    )
     image = Image.new("RGBA", (PAGE_WIDTH, PAGE_HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     draw.text((PANEL_LEFT, mm(2.5)), POLISH_MONTHS[month], anchor="lt", font=TITLE_FONT, fill=COLOR_TEXT_MAIN)
@@ -183,6 +189,7 @@ if __name__ == "__main__":
         sys.exit("Podaj numer miesiąca od 1 do 12 lub all.")
 
     holidays = load_unconventional_holidays()
+    typical = load_typical_holidays()
     family = load_family_events()
     for month in months:
-        generate_month(2027, month, holidays, family)
+        generate_month(2027, month, holidays, family, typical_holidays=typical)

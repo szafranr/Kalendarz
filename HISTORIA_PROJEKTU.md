@@ -269,3 +269,8 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 
 - Kalendarium wykorzystuje całą szerokość karty. Daty są rozmieszczone w czterech kolumnach o zbliżonej wysokości.
 - Wyświetlane są wszystkie święta i wydarzenia. Generator dobiera rozmiar pisma osobno dla każdego miesiąca, a opisy świąt nietypowych rozdziela punktorem.
+
+### Iteracja 23 – Święta typowe i pierwszeństwo Dnia Księgowego (2026-11-30)
+
+- Oba generatory korzystają z nowego pliku `swieta_typowe_2027.json`. Wpisy z tego pliku mają pierwszeństwo przed świętami nietypowymi.
+- Dzień Księgowego (Buchaltera) jest pierwszym wpisem z listy świąt nietypowych 9 czerwca.

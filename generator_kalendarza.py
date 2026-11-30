@@ -96,11 +96,20 @@ OFFICIAL_HOLIDAYS_2027 = {
     "2027-12-26": "Boże Narodzenie (II dzień)",
 }
 
-def load_unconventional_holidays():
-    if os.path.exists("swieta_nietypowe_2027.json"):
-        with open("swieta_nietypowe_2027.json", "r", encoding="utf-8") as f:
+def load_holidays(filename):
+    if os.path.exists(filename):
+        with open(filename, "r", encoding="utf-8") as f:
             return json.load(f)
     return {}
+
+
+def load_unconventional_holidays():
+    return load_holidays("swieta_nietypowe_2027.json")
+
+
+def load_typical_holidays():
+    return load_holidays("swieta_typowe_2027.json")
+
 
 def parse_date_key(d, target_year=2027):
     """Inteligentne parsowanie daty z CSV (MM-DD, DD-MM, YYYY-MM-DD)."""
@@ -240,7 +249,8 @@ def wrap_words(words, font, max_width):
     return lines
 
 
-def draw_month(draw, year, month, unconventional, family_events):
+def draw_month(draw, year, month, unconventional, family_events, *, typical_holidays=None):
+    typical_holidays = typical_holidays or {}
     # --- NAGŁÓWEK MIESIĄCA ---
     month_name = POLISH_MONTHS[month]
     draw.text((MARGIN_LEFT + px(20), HEADER_Y1 + px(10)), month_name, fill=COLOR_TEXT_MAIN, font=font_title)
@@ -312,11 +322,14 @@ def draw_month(draw, year, month, unconventional, family_events):
             content_y = cell_y1 + px(109)
             max_content_w = int(col_width - px(32))
 
-            # A. Oficjalne święto państwowe/kościelne
+            # A. Święta oficjalne i typowe okazje
+            priority_holidays = [(name, COLOR_TEXT_MAIN) for name in typical_holidays.get(date_key, [])]
             if official_name:
-                lines = wrap_text(official_name, font_holiday, max_content_w)
+                priority_holidays.insert(0, (official_name, COLOR_RED))
+            for name, color in priority_holidays:
+                lines = wrap_text(name, font_holiday, max_content_w)
                 for line in lines:
-                    draw.text((cell_x1 + px(18), content_y), line, fill=COLOR_RED, font=font_holiday)
+                    draw.text((cell_x1 + px(18), content_y), line, fill=color, font=font_holiday)
                     content_y += holiday_line_step
                 content_y += px(8)
 
@@ -396,9 +409,10 @@ def draw_month(draw, year, month, unconventional, family_events):
 
 def generate_month(year, month, output_png_path):
     unconventional = load_unconventional_holidays()
+    typical = load_typical_holidays()
     family_events = load_family_events(year)
     img = Image.new("RGBA", (PAGE_WIDTH, PAGE_HEIGHT), (0, 0, 0, 0))
-    draw_month(ImageDraw.Draw(img), year, month, unconventional, family_events)
+    draw_month(ImageDraw.Draw(img), year, month, unconventional, family_events, typical_holidays=typical)
     print(f"Zapisywanie karty: {output_png_path} ({PAGE_WIDTH}x{PAGE_HEIGHT} px, przezroczyste tło)...")
     img.save(output_png_path, "PNG", dpi=(DPI, DPI), icc_profile=SRGB_PROFILE, optimize=True)
 
