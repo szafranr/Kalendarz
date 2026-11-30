@@ -151,6 +151,7 @@ def load_family_events(target_year=2027):
                 opis = row.get("osoba_opis", "").strip()
                 rok_pocz_raw = row.get("rok_poczatkowy", "").strip()
                 wyroznienie = row.get("wyróżnienie", "nie").strip().lower() == "tak"
+                lata_rocznicy = None
                 
                 # Obliczanie wieku / rocznicy
                 if rok_pocz_raw:
@@ -158,13 +159,15 @@ def load_family_events(target_year=2027):
                         start_year = int(rok_pocz_raw[:4])
                         roznica = target_year - start_year
                         if roznica > 0:
+                            if typ == "rocznica":
+                                lata_rocznicy = roznica
                             if "{wiek}" in opis:
                                 opis = opis.replace("{wiek}", str(roznica))
                             elif "{lat}" in opis:
                                 opis = opis.replace("{lat}", str(roznica))
                             elif "{rocznica}" in opis:
                                 opis = opis.replace("{rocznica}", f"{roznica}.")
-                            elif typ in ("urodziny", "rocznica"):
+                            elif typ == "urodziny":
                                 if roznica == 1:
                                     jednostka = "rok"
                                 elif roznica % 10 in (2, 3, 4) and roznica % 100 not in (12, 13, 14):
@@ -172,7 +175,7 @@ def load_family_events(target_year=2027):
                                 else:
                                     jednostka = "lat"
                                 opis = f"{opis} {roznica} {jednostka}".strip()
-                            else:
+                            elif typ != "rocznica":
                                 opis = f"{opis} ({roznica}. jubileusz)"
                     except ValueError:
                         pass
@@ -184,6 +187,7 @@ def load_family_events(target_year=2027):
                     "typ": typ,
                     "raw_typ": raw_typ,
                     "opis": opis,
+                    "lata_rocznicy": lata_rocznicy,
                     "wyroznienie": wyroznienie
                 })
     return events
@@ -196,19 +200,23 @@ def text_width(text, font):
 def family_badge_label(event, *, omit_redundant=False):
     kind = event["typ"]
     description = event["opis"].casefold()
+    if kind == "rocznica":
+        years = event.get("lata_rocznicy")
+        label = BADGE_COLORS[kind]["label"]
+        return f"{years}. {label}" if years else label
     if kind in BADGE_COLORS:
-        stems = {"urodziny": "urodzin", "rocznica": "rocznic", "imieniny": "imienin"}
+        stems = {"urodziny": "urodzin", "imieniny": "imienin"}
         stem = stems.get(kind)
         if omit_redundant and stem and stem in description:
             return ""
-        return BADGE_COLORS[kind]["label"]
+        return f"♦ {BADGE_COLORS[kind]['label']}"
     raw_type = event.get("raw_typ", "")
     if not raw_type:
-        return BADGE_COLORS["inne"]["label"]
+        return f"♦ {BADGE_COLORS['inne']['label']}"
     custom_label = raw_type.casefold()
     if description == custom_label or description.startswith(custom_label + " "):
         return ""
-    return raw_type.upper()
+    return f"♦ {raw_type.upper()}"
 
 
 def wrap_text(text, font, max_width):
@@ -363,7 +371,7 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
                 style = BADGE_COLORS.get(kind, BADGE_COLORS["inne"])
                 label = family_badge_label(event)
                 badge_text_width = int(col_width - px(40))
-                lines = wrap_text(f"♦ {label}", font_holiday, badge_text_width) if label else []
+                lines = wrap_text(label, font_holiday, badge_text_width) if label else []
                 lines.extend(wrap_text(event["opis"], font_holiday, badge_text_width))
                 if not lines:
                     continue

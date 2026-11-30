@@ -54,8 +54,10 @@ oficjalnych zapisanej w kodzie. Święta typowe, np. Walentynki i Sylwester,
 są wypisywane z takim samym punktorem jak nietypowe i pojawiają się przed nimi.
 W JSON-ie świąt nietypowych
 kolejność wpisów w danym dniu wyznacza kolejność sprawdzania, czy zmieszczą
-się one na karcie A3. Przy urodzinach i rocznicach z podanym rokiem
-początkowym generator dopisuje liczbę lat bez nawiasów, np. `Kamil 39 lat`.
+się one na karcie A3. Przy urodzinach z podanym rokiem początkowym generator
+dopisuje wiek bez nawiasów, np. `Kamil 39 lat`. Rocznice mają nagłówek
+z liczbą lat, np. `4. ROCZNICA`. W polu `osoba_opis` rocznicy wpisz opis
+w dopełniaczu, np. `poznania się Gosi i Roberta`.
 
 ## Kalendarz biurkowy 210 × 100 mm
 

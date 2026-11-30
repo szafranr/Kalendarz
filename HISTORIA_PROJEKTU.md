@@ -28,7 +28,7 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 - **Wyróżnienie:** `tak` / `nie`
 - **Automatyczne przeliczanie:** Generator sam oblicza różnicę lat w stosunku do roku 2027 i automatycznie formatuje podpis, np.:
   - `Babcia Ania` + `1952` -> `Babcia Ania 75 lat`
-  - `Ślub Kasi i Tomka` + `2012` -> `Ślub Kasi i Tomka 15 lat`
+  - `ślubu Kasi i Tomka` + `2012` -> `15. ROCZNICA ślubu Kasi i Tomka`
 
 ---
 
@@ -288,3 +288,7 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 ### Iteracja 26 – Liczba lat bez nawiasów (2026-11-30)
 
 - Przy urodzinach i rocznicach automatyczny dopisek podaje liczbę lat bez nawiasów, np. „39 lat” lub „24 lata”.
+
+### Iteracja 27 – Nagłówki rocznic i opisy w dopełniaczu (2026-11-30)
+
+- W obu formatach nagłówek rocznicy ma postać „4. ROCZNICA”. Opisy rocznic w CSV zapisano w dopełniaczu.

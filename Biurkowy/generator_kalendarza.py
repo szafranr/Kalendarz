@@ -144,12 +144,16 @@ def priority_entries(official, typical, family, width, *, compact_labels):
         label = family_badge_label(event, omit_redundant=compact_labels)
         badge_width = width - 2 * CELL_PADDING
         block = text_block(event["opis"], entry_font, badge_width)
-        tag = text_block(f"♦ {label}", entry_font, badge_width) if label else None
-        if compact_labels and label:
-            inline = text_block(f"♦ {label} · {event['opis']}", entry_font, badge_width)
-            if inline.width <= badge_width and inline.height <= block.height:
-                block = inline
-            tag = None
+        tag = text_block(label, entry_font, badge_width) if label else None
+        if compact_labels and tag:
+            is_anniversary = kind == "rocznica"
+            connector = " " if is_anniversary else " · "
+            inline = text_block(f"{label}{connector}{event['opis']}", entry_font, badge_width)
+            height_limit = block.height + (tag.height + ENTRY_GAP if is_anniversary else 0)
+            if inline.width <= badge_width and inline.height <= height_limit:
+                block, tag = inline, None
+            elif not is_anniversary:
+                tag = None
         entries.append(Entry(
             block, style["text"], tag=tag, border=style["border"],
             border_width=mm(0.23 if event["wyroznienie"] or kind == "rocznica" else 0.15),

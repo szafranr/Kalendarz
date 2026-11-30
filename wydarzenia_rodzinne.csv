@@ -1,7 +1,7 @@
 data,rok_poczatkowy,typ,osoba_opis,wyróżnienie
-01-15,2023,rocznica,Gosia i Robert poznali się,tak
+01-15,2023,rocznica,poznania się Gosi i Roberta,tak
 01-15,1988,urodziny,Kamil,tak
-08-25,1974,rocznica,Ślub Jadzi i Krzysztofa,tak
+08-25,1974,rocznica,ślubu Jadzi i Krzysztofa,tak
 01-18,,imieniny,Imieniny Gosi,tak
 05-26,,inne,Dzień Mamy,nie
 11-23,1978,urodziny,Gosia,tak
@@ -34,11 +34,11 @@ data,rok_poczatkowy,typ,osoba_opis,wyróżnienie
 02-06,,imieniny,Imieniny Doroty,tak
 02-13,,imieniny,Imieniny Kasi,tak
 07-18,,imieniny,Imieniny Kamila,tak
-04-26,2003,rocznica,Ślub Moniki i Piotra,tak
-04-05,1997,rocznica,Ślub Pawła i Anety,tak
-06-18,1988,rocznica,Ślub Kasi i Kazka,tak
-12-02,1990,rocznica,Ślub Doroty i Tomka,tak
-08-16,1969,rocznica,Ślub Halinki i Andrzeja,tak
+04-26,2003,rocznica,ślubu Moniki i Piotra,tak
+04-05,1997,rocznica,ślubu Pawła i Anety,tak
+06-18,1988,rocznica,ślubu Kasi i Kazka,tak
+12-02,1990,rocznica,ślubu Doroty i Tomka,tak
+08-16,1969,rocznica,ślubu Halinki i Andrzeja,tak
 09-16,1949,urodziny,Andrzej,tak
 05-04,,Matura,Matura Mery,tak
 03-22,1977,urodziny,Aneta,tak
