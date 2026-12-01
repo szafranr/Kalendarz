@@ -45,8 +45,8 @@ przezroczyste tło i osadzony profil kolorów sRGB.
 Do próby druku wybierz kartę maja w PNG i skalę 100%. Przy składaniu karty
 ze zdjęciem użyj jasnego podłoża w obszarze kalendarium, żeby zachować
 kontrast ciemnych opisów. Wszystkie opisy świąt i wydarzeń rodzinnych mają
-około 10,6 pkt. Generator wypisuje do dwóch pełnych świąt nietypowych na dzień,
-zależnie od dostępnego miejsca.
+standardowo około 10,6 pkt. Generator wypisuje do dwóch pełnych świąt
+nietypowych na dzień, zależnie od dostępnego miejsca.
 
 Oba generatory korzystają z `wydarzenia_rodzinne.csv`,
 `swieta_typowe_2027.json`, `swieta_nietypowe_2027.json` i listy świąt
@@ -61,6 +61,8 @@ w dopełniaczu, np. `poznania się Gosi i Roberta`.
 Imieniny mają wspólny wiersz typu i opisu, np. `Imieniny Gosi`. Długi wpis
 jest zwężany z zachowaniem wysokości pisma. Plakietki wydarzeń typu `inne`
 zawierają sam opis.
+Wydarzenia typu `specjalne` mają niebieski tekst i obramowanie oraz pismo
+o około 25% większe od standardowego w danym formacie.
 
 Plik `swieta_smieszne_2027.json` zawiera wybrane nieoficjalne okazje
 z [Fun Holidays – Timeanddate](https://www.timeanddate.com/holidays/fun/).
@@ -86,7 +88,8 @@ skali 100%.
 
 Święta oficjalne i typowe mają pierwszeństwo przed wydarzeniami rodzinnymi
 i świętami nietypowymi. Opisy i etykiety wydarzeń we wszystkich miesiącach
-mają około 6,7 pkt. Wydarzenia rodzinne są w osobnych kolorowych obramowaniach.
+mają standardowo około 6,7 pkt. Wydarzenia rodzinne są w osobnych kolorowych
+obramowaniach.
 W ciasnej kratce pełny opis ma pierwszeństwo. Etykieta może trafić do tego
 samego wiersza albo zostać pominięta. Wolne miejsce mieści do dwóch świąt
 nietypowych.

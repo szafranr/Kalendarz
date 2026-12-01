@@ -17,6 +17,7 @@ from generator_kalendarza import (
     MM_PER_INCH,
     OFFICIAL_HOLIDAYS_2027,
     POLISH_MONTHS,
+    SPECIAL_FONT_SCALE,
     SRGB_PROFILE,
     WEEKDAYS,
     draw_fitted_line,
@@ -53,6 +54,7 @@ WEEKDAY_FONT = font(6.5)
 NARROW_FONT_PATH = Path(FONT_PATH).with_name("Arial Narrow Bold.ttf")
 ENTRY_FONT_PATH = str(NARROW_FONT_PATH) if NARROW_FONT_PATH.is_file() else FONT_PATH
 ENTRY_FONT = ImageFont.truetype(ENTRY_FONT_PATH, round(6.7 * DPI / 72))
+SPECIAL_FONT = ImageFont.truetype(ENTRY_FONT_PATH, round(ENTRY_FONT.size * SPECIAL_FONT_SCALE))
 
 
 @dataclass
@@ -140,15 +142,15 @@ def bulleted_entry(name, entry_font, width):
 
 
 def priority_entries(official, typical, family, width, *, compact_labels):
-    entry_font = ENTRY_FONT
     entries = []
     if official:
-        entries.append(Entry(text_block(official, entry_font, width), COLOR_RED))
-    entries.extend(bulleted_entry(name, entry_font, width) for name in typical)
+        entries.append(Entry(text_block(official, ENTRY_FONT, width), COLOR_RED))
+    entries.extend(bulleted_entry(name, ENTRY_FONT, width) for name in typical)
     for event in family:
         kind = event["typ"]
         style = BADGE_COLORS.get(kind, BADGE_COLORS["inne"])
         label = family_badge_label(event, omit_redundant=compact_labels)
+        entry_font = SPECIAL_FONT if kind == "specjalne" else ENTRY_FONT
         badge_width = width - 2 * CELL_PADDING
         block = text_block(event["opis"], entry_font, badge_width, single_line=kind == "imieniny")
         tag = text_block(label, entry_font, badge_width) if label else None

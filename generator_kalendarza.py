@@ -32,6 +32,7 @@ COLOR_TEXT_MAIN = (15, 23, 42, 255)        # Głęboki grafit/czerń (#0F172A)
 COLOR_RED = (200, 30, 30, 255)             # Czerwień świąteczna / niedzielna
 COLOR_SATURDAY = (71, 85, 105, 255)        # Sobota (#475569)
 COLOR_ACCENT = (194, 65, 12, 255)          # Akcent (rok 2027)
+SPECIAL_FONT_SCALE = 1.25
 
 # Kolory obramowań i tekstu wydarzeń rodzinnych
 BADGE_COLORS = {
@@ -49,6 +50,10 @@ BADGE_COLORS = {
         'border': (99, 102, 241, 255),
         'text': (55, 48, 163, 255)
     },
+    'specjalne': {
+        'border': (59, 130, 246, 255),
+        'text': (29, 78, 216, 255)
+    },
     'inne': {
         'border': (34, 197, 94, 255),
         'text': (22, 101, 52, 255)
@@ -62,6 +67,7 @@ font_year = ImageFont.truetype(FONT_PATH, px(140))
 font_weekday = ImageFont.truetype(FONT_PATH, px(50))
 font_day_num = ImageFont.truetype(FONT_PATH, px(96))
 font_holiday = ImageFont.truetype(FONT_PATH, px(44))
+font_special = ImageFont.truetype(FONT_PATH, round(font_holiday.size * SPECIAL_FONT_SCALE))
 
 POLISH_MONTHS = [
     "", "STYCZEŃ", "LUTY", "MARZEC", "KWIECIEŃ", "MAJ", "CZERWIEC",
@@ -393,18 +399,20 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
                 kind = event["typ"]
                 style = BADGE_COLORS.get(kind, BADGE_COLORS["inne"])
                 label = family_badge_label(event)
+                badge_font = font_special if kind == "specjalne" else font_holiday
+                badge_line_step = round(holiday_line_step * (badge_font.size / font_holiday.size))
                 badge_text_width = int(col_width - px(40))
-                lines = wrap_text(label, font_holiday, badge_text_width) if label else []
+                lines = wrap_text(label, badge_font, badge_text_width) if label else []
                 if kind == "imieniny":
                     lines.append(event["opis"])
                 else:
-                    lines.extend(wrap_text(event["opis"], font_holiday, badge_text_width))
+                    lines.extend(wrap_text(event["opis"], badge_font, badge_text_width))
                 if not lines:
                     continue
-                top = font_holiday.getbbox(lines[0])[1]
+                top = badge_font.getbbox(lines[0])[1]
                 text_y = content_y + px(6) - top
                 text_bottom = max(
-                    index * holiday_line_step + font_holiday.getbbox(line)[3]
+                    index * badge_line_step + badge_font.getbbox(line)[3]
                     for index, line in enumerate(lines)
                 )
                 badge_bottom = text_y + text_bottom + px(6)
@@ -419,11 +427,11 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
                     position = (cell_x1 + px(20), text_y)
                     if kind == "imieniny":
                         draw_fitted_line(
-                            draw, position, line, font=font_holiday, fill=style["text"], width=badge_text_width
+                            draw, position, line, font=badge_font, fill=style["text"], width=badge_text_width
                         )
                     else:
-                        draw.text(position, line, fill=style["text"], font=font_holiday)
-                    text_y += holiday_line_step
+                        draw.text(position, line, fill=style["text"], font=badge_font)
+                    text_y += badge_line_step
                 content_y = badge_bottom + px(6)
 
             # C. Do dwóch świąt nietypowych, a potem zabawne wpisy, jeśli się mieszczą.
