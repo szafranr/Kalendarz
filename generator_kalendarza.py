@@ -399,14 +399,19 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
                 kind = event["typ"]
                 style = BADGE_COLORS.get(kind, BADGE_COLORS["inne"])
                 label = family_badge_label(event)
-                badge_font = font_special if kind == "specjalne" else font_holiday
-                badge_line_step = round(holiday_line_step * (badge_font.size / font_holiday.size))
+                description = event["opis"]
+                single_line = kind in ("imieniny", "specjalne")
                 badge_text_width = int(col_width - px(40))
+                badge_font = font_special if kind == "specjalne" else font_holiday
+                if kind == "specjalne":
+                    while badge_font.size > 1 and text_width(description, badge_font) > badge_text_width:
+                        badge_font = font_special.font_variant(size=badge_font.size - 1)
+                badge_line_step = round(holiday_line_step * (badge_font.size / font_holiday.size))
                 lines = wrap_text(label, badge_font, badge_text_width) if label else []
-                if kind == "imieniny":
-                    lines.append(event["opis"])
+                if single_line and description:
+                    lines.append(description)
                 else:
-                    lines.extend(wrap_text(event["opis"], badge_font, badge_text_width))
+                    lines.extend(wrap_text(description, badge_font, badge_text_width))
                 if not lines:
                     continue
                 top = badge_font.getbbox(lines[0])[1]
@@ -425,7 +430,7 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
                 )
                 for line in lines:
                     position = (cell_x1 + px(20), text_y)
-                    if kind == "imieniny":
+                    if single_line:
                         draw_fitted_line(
                             draw, position, line, font=badge_font, fill=style["text"], width=badge_text_width
                         )

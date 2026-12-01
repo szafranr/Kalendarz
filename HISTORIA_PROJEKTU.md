@@ -310,3 +310,7 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 ### Iteracja 31 – Wydarzenia specjalne z samym opisem (2026-12-01)
 
 - Usunięto etykietę „SPECJALNE” z plakietek w obu formatach.
+
+### Iteracja 32 – Wydarzenia specjalne w jednym wierszu w A3 (2026-12-01)
+
+- Generator A3 dobiera rozmiar pisma wydarzenia specjalnego tak, aby pełny opis mieścił się w jednym wierszu.

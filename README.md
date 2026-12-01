@@ -63,7 +63,8 @@ jest zwężany z zachowaniem wysokości pisma. Plakietki wydarzeń typu `inne`
 zawierają sam opis.
 Wydarzenia typu `specjalne` mają niebieski tekst i obramowanie oraz pismo
 o około 25% większe od standardowego w danym formacie. Plakietka zawiera
-sam opis wydarzenia.
+sam opis wydarzenia. Na A3 rozmiar pisma zmniejsza się, jeśli potrzeba go
+dopasować do jednego wiersza.
 
 Plik `swieta_smieszne_2027.json` zawiera wybrane nieoficjalne okazje
 z [Fun Holidays – Timeanddate](https://www.timeanddate.com/holidays/fun/).
