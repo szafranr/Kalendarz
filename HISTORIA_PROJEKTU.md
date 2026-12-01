@@ -314,3 +314,7 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 ### Iteracja 32 – Wydarzenia specjalne w jednym wierszu w A3 (2026-12-01)
 
 - Generator A3 dobiera rozmiar pisma wydarzenia specjalnego tak, aby pełny opis mieścił się w jednym wierszu.
+
+### Iteracja 33 – Większy dwuwierszowy napis w A3 (2026-12-01)
+
+- W plakietce wydarzenia specjalnego na A3 „Ślub” jest w pierwszym wierszu, a „Gosi i Roberta” w drugim. Pismo ponownie ma 13,2 pkt.

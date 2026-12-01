@@ -400,18 +400,22 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
                 style = BADGE_COLORS.get(kind, BADGE_COLORS["inne"])
                 label = family_badge_label(event)
                 description = event["opis"]
-                single_line = kind in ("imieniny", "specjalne")
+                fit_lines = kind in ("imieniny", "specjalne")
                 badge_text_width = int(col_width - px(40))
                 badge_font = font_special if kind == "specjalne" else font_holiday
                 if kind == "specjalne":
-                    while badge_font.size > 1 and text_width(description, badge_font) > badge_text_width:
+                    description_lines = description.split(maxsplit=1)
+                    while badge_font.size > 1 and any(
+                        text_width(line, badge_font) > badge_text_width for line in description_lines
+                    ):
                         badge_font = font_special.font_variant(size=badge_font.size - 1)
+                elif kind == "imieniny" and description:
+                    description_lines = [description]
+                else:
+                    description_lines = wrap_text(description, badge_font, badge_text_width)
                 badge_line_step = round(holiday_line_step * (badge_font.size / font_holiday.size))
                 lines = wrap_text(label, badge_font, badge_text_width) if label else []
-                if single_line and description:
-                    lines.append(description)
-                else:
-                    lines.extend(wrap_text(description, badge_font, badge_text_width))
+                lines.extend(description_lines)
                 if not lines:
                     continue
                 top = badge_font.getbbox(lines[0])[1]
@@ -430,7 +434,7 @@ def draw_month(draw, year, month, unconventional, family_events, *, typical_holi
                 )
                 for line in lines:
                     position = (cell_x1 + px(20), text_y)
-                    if single_line:
+                    if fit_lines:
                         draw_fitted_line(
                             draw, position, line, font=badge_font, fill=style["text"], width=badge_text_width
                         )
