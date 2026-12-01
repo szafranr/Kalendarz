@@ -306,3 +306,7 @@ Dokument rejestrujący wszystkie ustalenia, wymagania, decyzje projektowe oraz p
 ### Iteracja 30 – Niebieskie wyróżnienie wydarzeń specjalnych (2026-12-01)
 
 - W obu formatach wydarzenia typu `specjalne` mają niebieski tekst i obramowanie oraz pismo większe o 25%.
+
+### Iteracja 31 – Wydarzenia specjalne z samym opisem (2026-12-01)
+
+- Usunięto etykietę „SPECJALNE” z plakietek w obu formatach.

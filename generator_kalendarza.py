@@ -227,7 +227,7 @@ def draw_fitted_line(draw, xy, text, *, font, fill, width, anchor=None):
 
 def family_badge_label(event, *, omit_redundant=False):
     kind = event["typ"]
-    if kind in ("imieniny", "inne"):
+    if kind in ("imieniny", "inne", "specjalne"):
         return ""
     if kind == "rocznica":
         years = event.get("lata_rocznicy")

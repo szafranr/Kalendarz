@@ -62,7 +62,8 @@ Imieniny mają wspólny wiersz typu i opisu, np. `Imieniny Gosi`. Długi wpis
 jest zwężany z zachowaniem wysokości pisma. Plakietki wydarzeń typu `inne`
 zawierają sam opis.
 Wydarzenia typu `specjalne` mają niebieski tekst i obramowanie oraz pismo
-o około 25% większe od standardowego w danym formacie.
+o około 25% większe od standardowego w danym formacie. Plakietka zawiera
+sam opis wydarzenia.
 
 Plik `swieta_smieszne_2027.json` zawiera wybrane nieoficjalne okazje
 z [Fun Holidays – Timeanddate](https://www.timeanddate.com/holidays/fun/).
